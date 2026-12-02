@@ -13,37 +13,13 @@ kernelspec:
 
 # Prediction
 
-Much of data science is about prediction: the price at which a house will sell, whether a borrower will default, or how many patients a hospital will admit next winter.
+Much of data science is about prediction: 
+
+* future changes in housing prices
+* whether a borrower will default
+* how many patients a hospital will admit next winter
 
 In this lecture we study some ideas that lie behind all prediction from data.
-
-They are at the heart of statistics, and they apply to every method, from a straight line to a large neural network.
-
-The first idea is that a prediction rule should be judged by how well it predicts new observations, rather than the observations used to construct it.
-
-The average error on new observations, called the expected risk, is what we care about, but we cannot compute it, since we do not know the distribution that generates the data.
-
-What we can compute is the average error on the data we have, called the [empirical risk](https://en.wikipedia.org/wiki/Empirical_risk_minimization).
-
-The second idea is that the gap between these two depends on the complexity of the rules we allow.
-
-A flexible enough rule can fit the data at hand almost perfectly, and so have a very small empirical risk, while still predicting new observations poorly.
-
-The third idea is that prediction is impossible without assumptions.
-
-A finite data set says nothing about the cases between or beyond the observations unless we assume something, such as a functional form for the relationship or that it is smooth.
-
-Every prediction method makes assumptions of this kind, whether or not they are stated, and the question is which ones suit the problem.
-
-```{note}
-The framework of expected and empirical risk, and the analysis of how the complexity of a set of rules governs the gap between them, are due largely to [Vladimir Vapnik](https://en.wikipedia.org/wiki/Vladimir_Vapnik) and [Alexey Chervonenkis](https://en.wikipedia.org/wiki/Alexey_Chervonenkis), who developed them in Moscow from the 1960s {cite}`vapnik1971uniform`.
-
-{cite:t}`vapnik2000nature` gives a less technical account.
-```
-
-We study these ideas through nonlinear regression, which extends the straight lines of {doc}`bivariate_dist` to curves.
-
-Nonlinear regression is a useful tool in its own right, and it lets us see each of the ideas at work.
 
 We use the following imports.
 
@@ -53,11 +29,79 @@ import numpy as np
 import pandas as pd
 ```
 
+
+## Good and bad predictions
+
+Before we start, let's think about evaluating predictions.
+
+### Prediction rules
+
+In reality, most predictions are *rules* that associate what we can see now with
+what we hope to predict.
+
+```{prf:example} 
+:label: pred_def
+
+For example, suppose we are trying to predict whether borrowers will default.
+
+Whether or note they default depends on their income and assets, represented by $x = (x_1, x_2)$.
+
+The aim is to observe this information and then make a prediction.
+
+In this situation, a prediction rule might be a function $f$, where, for each $x$,
+the prediction $f(x)$ is either one or zero (default or no default).
+
+```
+
+Typically, to construct a preduction rule $f$, we look at past outcomes.
+
+In this setting, those past outcomes (the data on borrowers who did or did not default) are called the **training data**.
+
+In general, a prediction rule should be judged by how well it predicts *new*
+observations, rather than how well it performs on the training data.
+
+Put differently, we care about *out-of-sample preformance* rather than *in-sample preformance*.
+
+### Metrics
+
+Ideally, we would like to compute the expected error of the rule on new observations. 
+
+unfortunately, we cannot compute it, since we do not know the distribution that
+generates the data.
+
+(If we did, we wouldn't need to build a prediction model!)
+
+One thing we can compute is the average error on the training data, which is the data we used to construct the rule.
+
+This only measures in-sample performance.
+
+Often, the gap between these two errors depends on the complexity of the rules we allow.
+
+A very flexible rule can fit the existing sample well, and so have small in-sample error.
+
+Nonetheless, complex rules often predicts new observations poorly --- as we shall see later in the lecture.
+
+
+### Assumptions
+
+In general, prediction is impossible without assumptions.
+
+A finite data set says nothing about the cases between or beyond the observations.
+
+To say something about such cases, we need to combine the data with assumptions, such as a functional form for the relationship, or a smoothness assumption.
+
+Every prediction method makes assumptions of this kind, whether or not they are stated, and the question is which ones suit the problem.
+
+The main vehicle we use to study these ideas is nonlinear regression, which
+extends the straight lines of {doc}`bivariate_dist` to curves, and which is a useful tool in its own right.
+
+We will illustrate the ideas listed above in examples below.
+
 ## Nonlinear regression
 
 We start with the Ames house prices from {doc}`observed_distributions`, and ask how prices vary with the year in which each house was built.
 
-We work with log prices, since prices have a long right tail and errors in house prices are best measured in proportional terms.
+We work with log prices, since prices have a long right tail.
 
 (A difference of 0.1 in log price is a difference of about 10% in price.)
 
@@ -94,9 +138,58 @@ ax.legend()
 plt.show()
 ```
 
-The line captures the upward trend, but it misses in a systematic way.
+The line is a reasonable fit and captures the upward trend.
 
-Prices are roughly flat for houses built before about 1950 and rise after that, so the line is too low for the oldest houses and too high in the middle of the range.
+However, it misses some features of the data, as we now see.
+
+### Decade averages
+
+A simple way to see the shape of the relationship, without choosing any functional form, is to compute the average log price of the houses built in each decade.
+
+Here `//` divides and rounds down to a whole number, so `1872 // 10 * 10` is 1870.
+
+```{code-cell} ipython3
+decade = year // 10 * 10
+decade_mean = log_price.groupby(decade).mean()
+decade_year = year.groupby(decade).mean()    # where to plot each average
+decade_count = year.groupby(decade).size()
+```
+
+We plot each average at the mean building year of its decade, together with the line from above.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Average log price by decade built
+    name: fig:pred-decade-means
+---
+fig, ax = plt.subplots()
+ax.scatter(year, log_price, alpha=0.3, s=10)
+ax.plot(x_vals, intercept + slope * x_vals, color='k', lw=2, label='OLS line')
+ax.plot(decade_year, decade_mean, 'o', color='C1', ms=8,
+        mec='k', label='decade average')
+ax.set_xlabel('year built')
+ax.set_ylabel('log of sale price')
+ax.legend()
+plt.show()
+```
+
+The averages show that the line under-predicts the price of old houses, by a wide margin for those built before 1900, and slightly over-predicts the price of houses built between about 1940 and 1980.
+
+But they are only a rough guide.
+
+They jump from one decade to the next, and they give the same prediction for every house built in the same decade.
+
+Some of them also rest on very few houses:
+
+```{code-cell} ipython3
+decade_count
+```
+
+The averages for the 1870s, 1880s, 1890s and 2010s use between 3 and 15 houses each, so they are noisy.
+
+What we would like is a smooth curve that follows the shape of the averages.
 
 ### Polynomial regression
 
@@ -114,13 +207,12 @@ $$
 C(\alpha, \beta_1, \beta_2) = \sum_{i=1}^n (y_i - \alpha - \beta_1 x_i - \beta_2 x_i^2)^2
 $$
 
-just as in {doc}`bivariate_dist`.
+This is similar to what we saw in {doc}`bivariate_dist`, but now with
+the extra term $x_i^2$.
 
-Adding a term in $x_i^3$ gives a cubic, and in general, using powers up to $x_i^d$ gives a [polynomial regression](https://en.wikipedia.org/wiki/Polynomial_regression) of degree $d$.
+What we are doing is also called [polynomial regression](https://en.wikipedia.org/wiki/Polynomial_regression) of degree $2$.
 
-The fitted curve is nonlinear in $x$, but the prediction is still a sum of the variables $1, x_i, x_i^2, \ldots$ weighted by the coefficients.
-
-So this is still ordinary least squares, in which the squared year enters as one more variable, and such models are often still called linear regressions.
+More generally, using powers up to $x_i^d$ gives a polynomial regression of degree $d$, which `np.polyfit(x, y, d)` fits.
 
 Before fitting, we measure the year in decades since 1970.
 
@@ -138,19 +230,7 @@ It also avoids numerical problems: $2010^{10}$ is about $10^{33}$, and with raw 
 Code written by AI tools often uses raw years, so this is worth checking.
 ```
 
-To judge the fits, we also compute the average log price of the houses built in each decade.
-
-This estimates the conditional mean $\mathbb E[Y \mid X = x]$ from {doc}`bivariate_dist` directly, without choosing a functional form.
-
-Here `//` divides and rounds down to a whole number, so `1872 // 10 * 10` is 1870.
-
-```{code-cell} ipython3
-decade = year // 10 * 10
-decade_mean = log_price.groupby(decade).mean()
-decade_year = year.groupby(decade).mean()    # where to plot each average
-```
-
-Now we fit polynomials of degrees 1, 2 and 3.
+Now we fit polynomials of degrees 1 and 2, and plot them with the decade averages.
 
 `np.polyval` evaluates a fitted polynomial at a set of points, which here is a grid of 200 values of $x$.
 
@@ -158,7 +238,7 @@ Now we fit polynomials of degrees 1, 2 and 3.
 ---
 mystnb:
   figure:
-    caption: Polynomial fits of degree 1, 2 and 3
+    caption: Polynomial fits of degree 1 and 2
     name: fig:pred-poly-fits
 ---
 x_grid = np.linspace(x.min(), x.max(), 200)
@@ -166,7 +246,7 @@ year_grid = 1970 + 10 * x_grid
 
 fig, ax = plt.subplots()
 ax.scatter(year, log_price, alpha=0.3, s=10)
-for d, color in zip((1, 2, 3), ('k', 'C2', 'C3')):
+for d, color in zip((1, 2), ('k', 'C2')):
     coefs = np.polyfit(x, log_price, d)
     ax.plot(year_grid, np.polyval(coefs, x_grid), color=color, lw=2,
             label=f'degree {d}')
@@ -178,35 +258,196 @@ ax.legend()
 plt.show()
 ```
 
-The quadratic and the cubic follow the decade averages much more closely than the line does, and they are almost identical to each other.
+The quadratic follows the decade averages much more closely than the line does.
 
-Both curves rise again for the oldest houses, as do the decade averages, but only 26 houses were built before 1900, so at that end the shape of the curve comes mostly from the functional form we chose.
+It rises again for the oldest houses, and so do the decade averages, but only 26 houses were built before 1900, so we should not put much weight on this rise.
 
-The decade averages rest on an assumption too, namely that the conditional mean is the same throughout each decade, and without some such assumption the data say nothing about a year with no sales.
+At that end, the shape of the curve comes mostly from the functional form we chose, rather than from the data.
 
-A smooth curve replaces that assumption with another: a particular functional form.
 
-Which degree should we choose?
+## Prediction error and overfitting
 
-A polynomial of higher degree always fits the data at least as well as one of lower degree, since it can set the extra coefficients to zero, so the fit to these data cannot answer the question.
+So far we have judged curves by eye.
 
-## In-sample and out-of-sample fit
+In more complex settings, we need more thought and a systematic approach.
 
-In this section we measure how well the fitted curves predict houses that were not used to fit them.
+We examine such a setting now, with a second data set.
 
-In the language of the introduction, the fit to the data used for fitting is the empirical risk, which can only fall as the degree rises.
+### Temperatures in Tokyo
 
-What matters for prediction is the expected risk: how well the curve predicts prices of houses that it has not seen, such as houses sold next year.
+Our data are the daily mean temperatures in central Tokyo from 2010 to 2024,
+from [Open-Meteo](https://open-meteo.com/), which provides weather data under an
+open license.
 
-We cannot compute the expected risk, but we can estimate it by holding back some of the data.
+We read the data directly from Open-Meteo's [web
+API](https://en.wikipedia.org/wiki/Web_API), skipping three lines at the top of
+the file that describe the location.
 
-To do so, we split the houses at random into two groups.
+```{code-cell} ipython3
+weather_url = ('https://archive-api.open-meteo.com/v1/archive'
+               '?latitude=35.68&longitude=139.77'
+               '&start_date=2010-01-01&end_date=2024-12-31'
+               '&daily=temperature_2m_mean&timezone=Asia%2FTokyo&format=csv')
+weather = pd.read_csv(weather_url, skiprows=3, parse_dates=['time'])
+weather.columns = ['date', 'temperature']
+weather['year'] = weather['date'].dt.year
+weather['day'] = weather['date'].dt.dayofyear    # 1 to 366
+temp = weather['temperature']
+weather.head()
+```
 
-The [training set](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets) of 2,000 houses is used to fit each curve, and the test set of the remaining 930 houses is used only to measure its errors.
+Our task is to predict the temperature on a given day of the year.
 
-The test houses play no part in the fitting, so they act as new observations, and the error on them estimates the expected risk.
+Here are all 15 years, plotted against the day of the year.
 
-We measure each prediction error by its square, so the empirical risk is the mean squared error on the training houses, and our estimate of the expected risk is the mean squared error on the test houses.
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Daily mean temperature in Tokyo, 2010 to 2024
+    name: fig:pred-tokyo
+---
+fig, ax = plt.subplots()
+ax.scatter(weather['day'], temp, s=2, alpha=0.2)
+ax.set_xlabel('day of the year')
+ax.set_ylabel('daily mean temperature (°C)')
+plt.show()
+```
+
+The seasonal cycle is clear, with the coldest days in mid-January and the warmest in early August.
+
+The cycle is not symmetric: temperatures take about 200 days to rise from their low to their peak, and about 165 days to fall back.
+
+### Training and test data
+
+In many prediction problems, data are scarce: a new product may have only a few
+months of sales, or a rare disease only a few dozen patients.
+
+To see what happens when data are scarce, we *pretend that it is the end of 2010*, and that we have recorded the temperature only on every second Monday of that year, which gives 26 days.
+
+These 26 days will form the [training data](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets), which are used to fit each curve.
+
+All the days from 2011 to 2024 will form the test data, which are used only to measure the errors of each curve.
+
+So the test days really are future observations: we ask how well a curve fitted at the end of 2010 would have predicted the temperatures of the next 14 years.
+
+Since the test days play no part in the fitting, the error on them measures the quality of out-of-sample fit.
+
+As with the year built in the previous section, we rescale the day of the year, here so that it runs from $-1$ to $1$.
+
+In the code below, `dt.dayofweek` is 0 for Mondays, `.index` gives the row labels of the selected rows, and `[::2]` keeps every second label, starting with the first Monday of 2010, which was 4 January.
+
+```{code-cell} ipython3
+day_x = (weather['day'] - 183) / 183
+monday = weather['date'].dt.dayofweek == 0
+
+train_days = weather[(weather['year'] == 2010) & monday].index[::2]
+test_days = weather[weather['year'] >= 2011].index
+```
+
+The next figure shows the 26 training days, with the test data in the background.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Training days (every second Monday of 2010) and test days (2011 to 2024)
+    name: fig:pred-tokyo-split
+---
+fig, ax = plt.subplots()
+ax.scatter(weather.loc[test_days, 'day'], temp.loc[test_days],
+           s=2, alpha=0.1, color='grey', label='test days')
+ax.scatter(weather.loc[train_days, 'day'], temp.loc[train_days],
+           s=20, color='k', zorder=3, label='training days')
+ax.set_ylim(-5, 35)
+ax.set_xlabel('day of the year')
+ax.set_ylabel('daily mean temperature (°C)')
+ax.legend()
+plt.show()
+```
+
+### Fitting prediction rules
+
+Our task is to fit a curve to the black points that predicts the grey points well.
+
+Each fitted curve is a prediction rule: for each day of the year, it gives a predicted temperature.
+
+The next figure shows a quadratic and a cubic fitted to the 26 days.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Quadratic and cubic fitted to every second Monday of 2010
+    name: fig:pred-tokyo-fits
+---
+day_grid = np.arange(1, 367)
+day_x_grid = (day_grid - 183) / 183
+
+fig, ax = plt.subplots()
+ax.scatter(weather.loc[test_days, 'day'], temp.loc[test_days],
+           s=2, alpha=0.1, color='grey')
+ax.scatter(weather.loc[train_days, 'day'], temp.loc[train_days],
+           s=20, color='k', zorder=3, label='training days')
+for d, color in zip((2, 3), ('C0', 'C1')):
+    coefs = np.polyfit(day_x.loc[train_days], temp.loc[train_days], d)
+    ax.plot(day_grid, np.polyval(coefs, day_x_grid), color=color, lw=2,
+            label=f'degree {d}')
+ax.set_ylim(-5, 35)
+ax.set_xlabel('day of the year')
+ax.set_ylabel('daily mean temperature (°C)')
+ax.legend()
+plt.show()
+```
+
+The quadratic is too rigid.
+
+It is symmetric about its peak, so it cannot follow the slow rise and fast fall of the seasonal cycle, and it is far too low in early January and at the summer peak.
+
+The cubic is not symmetric, so it can rise slowly and fall quickly, as the data do, and it is much closer to the data over most of the year.
+
+But it is still too low at the summer peak, it misses the flat bottom of the cycle in January, and it plunges after the last training day, 20 December.
+
+To capture these features, we need more flexibility.
+
+The next figure shows polynomials of degrees 4 to 15, one in each panel, so that we can watch them become more complex.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Polynomials of degrees 4 to 15 fitted to every second Monday of 2010
+    name: fig:pred-tokyo-grid
+---
+fig, axes = plt.subplots(4, 3, figsize=(12, 13), sharex=True, sharey=True)
+for ax, d in zip(axes.flat, range(4, 16)):
+    ax.scatter(weather.loc[test_days, 'day'], temp.loc[test_days],
+               s=1, alpha=0.05, color='grey')
+    ax.scatter(weather.loc[train_days, 'day'], temp.loc[train_days],
+               s=10, color='k', zorder=3)
+    coefs = np.polyfit(day_x.loc[train_days], temp.loc[train_days], d)
+    ax.plot(day_grid, np.polyval(coefs, day_x_grid), color='C3', lw=1.5)
+    ax.set_title(f'degree {d}')
+    ax.set_ylim(-5, 35)
+for ax in axes[-1]:
+    ax.set_xlabel('day of the year')
+for ax in axes[:, 0]:
+    ax.set_ylabel('temperature (°C)')
+plt.tight_layout()
+plt.show()
+```
+
+The degree 4 polynomial follows the seasonal pattern well, apart from being a little low at the summer peak.
+
+Degrees 4 to 8 look much alike, and differ mostly near the ends of the year.
+
+From degree 9 on, the curves bend towards individual training points, and their ends swing away from the data, since nothing pins them down before the first training day or after the last one.
+
+At degrees 11 and 14, the curve shoots upward in the last days of December, and at degrees 12, 13 and 15 it plunges.
+
+### Measuring performance 
+
+To compare the curves more precisely, we measure each prediction error by its square and average the squared errors, over the training days for the in-sample fit and over the test days for the out-of-sample fit.
 
 We report the square root of each, which is called the [root mean squared error](https://en.wikipedia.org/wiki/Root_mean_square_deviation) (RMSE)
 
@@ -214,47 +455,365 @@ $$
 \text{RMSE} = \left( \frac{1}{n} \sum_{i=1}^n (y_i - \hat y_i)^2 \right)^{1/2}
 $$
 
-which is in units of log price and measures the typical size of a prediction error.
-
-Since a small difference in logs is roughly a proportional difference, an RMSE of 0.3 means a typical error of very roughly 30% of the price.
+which is in degrees and measures the typical size of a prediction error.
 
 ```{code-cell} ipython3
-rng = np.random.default_rng(1234)
-shuffled = rng.permutation(len(houses))
-train, test = shuffled[:2000], shuffled[2000:]
-
-
 def rmse(coefs, x, y):
     "The RMSE of the polynomial with coefficients coefs on the data (x, y)."
     return np.sqrt(np.mean((y - np.polyval(coefs, x))**2))
+```
 
+Now let's compute the training and test RMSE for each degree from 1 to 15.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Training and test error by degree
+    name: fig:pred-tokyo-rmse
+---
+degrees = range(1, 16)
+train_rmse, test_rmse = [], []
+for d in degrees:
+    coefs = np.polyfit(day_x.loc[train_days], temp.loc[train_days], d)
+    train_rmse.append(rmse(coefs, day_x.loc[train_days], temp.loc[train_days]))
+    test_rmse.append(rmse(coefs, day_x.loc[test_days], temp.loc[test_days]))
+
+fig, ax = plt.subplots()
+ax.plot(degrees, train_rmse, 'o-', lw=2, label='training RMSE')
+ax.plot(degrees, test_rmse, 's-', lw=2, label='test RMSE')
+ax.set_yscale('log')
+ax.set_xlabel('degree')
+ax.set_ylabel('RMSE (°C, log scale)')
+ax.legend(loc='upper center')
+plt.show()
+```
+
+This figure shows the central problem of prediction.
+
+The training RMSE, which measures the in-sample fit, falls steadily as the degree rises.
+
+It must fall, since a polynomial of higher degree can set its extra coefficients to zero, and so fits the training days at least as well as one of lower degree.
+
+The more flexible curves fit not only the seasonal pattern but also the day-to-day fluctuations in the 26 training days, which tell us nothing about other days.
+
+The test RMSE, which measures the out-of-sample fit, falls until degree 4 and then rises, slowly up to degree 10 and then quickly, although not steadily.
+
+Fitting the training data more closely beyond degree 4 makes predictions worse, and this is called [overfitting](https://en.wikipedia.org/wiki/Overfitting).
+
+### Bias and variance
+
+Why does the test error first fall and then rise?
+
+To see, we repeat the fit for each year from 2010 to 2024, using every second Monday of that year, and plot the 15 fitted curves.
+
+We cannot observe the true seasonal pattern, so we use the average temperature for each day of the year over all 15 years as a stand-in, shown as a black line.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Curves fitted to every second Monday of each year, 2010 to 2024
+    name: fig:pred-bias-variance
+---
+average = weather.groupby('day')['temperature'].mean()
+
+fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+for ax, d in zip(axes, (2, 4, 10)):
+    for y in range(2010, 2025):
+        sample = weather[(weather['year'] == y) & monday].index[::2]
+        coefs = np.polyfit(day_x.loc[sample], temp.loc[sample], d)
+        ax.plot(day_grid, np.polyval(coefs, day_x_grid), color='C0', lw=1, alpha=0.4)
+    ax.plot(average.index, average, color='k', lw=2)
+    ax.set_title(f'degree {d}')
+    ax.set_ylim(-5, 35)
+    ax.set_xlabel('day of the year')
+axes[0].set_ylabel('temperature (°C)')
+plt.show()
+```
+
+The quadratics are similar to one another, but they all miss the seasonal pattern in the same way, which is called [bias](https://en.wikipedia.org/wiki/Bias_of_an_estimator).
+
+The degree 10 curves are centered close to the seasonal pattern for most of the year, but they differ much more from one year to the next, especially near the ends of the year, which is called variance.
+
+So the more complex curves have less bias and more variance.
+
+The test error is lowest at a degree that balances the two, which here is around 4, and this is known as the [bias-variance tradeoff](https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff).
+
+(pred:bias-variance)=
+```{admonition} Details: the bias-variance decomposition
+:class: dropdown
+
+Suppose that the temperature on day $x$ is $y = f^*(x) + \epsilon$, where $f^*$ is the seasonal pattern (approximately the black line in the figure) and $\epsilon$ is noise with mean zero and variance $\sigma^2$.
+
+Let $\hat f$ be a curve fitted to a random sample, and let $y$ be a new observation, so that $\epsilon$ is independent of $\hat f$.
+
+Writing $\mathbb E$ for the average over both the sample and the new noise, we have
+
+$$
+y - \hat f(x)
+= \epsilon + \left( f^*(x) - \mathbb E \hat f(x) \right)
+  + \left( \mathbb E \hat f(x) - \hat f(x) \right)
+$$
+
+Squaring and taking expectations, the cross terms vanish, since $\epsilon$ and $\mathbb E \hat f(x) - \hat f(x)$ have mean zero and are independent of each other, and $f^*(x) - \mathbb E \hat f(x)$ is a constant.
+
+This gives
+
+$$
+\mathbb E \left[ (y - \hat f(x))^2 \right]
+= \left( f^*(x) - \mathbb E \hat f(x) \right)^2
+  + \mathbb V \left[ \hat f(x) \right]
+  + \sigma^2
+$$
+
+The three terms are the squared bias, the variance and the noise.
+
+A more complex family of curves usually lowers the first term and raises the second, while the third is beyond our control, since no curve can predict the noise.
+```
+
+### More data
+
+Whether a curve is too complex depends on how much data we have.
+
+Here are the training and test RMSE when we fit to every Monday of 2010, rather than every second one, which doubles the training data to 52 days.
+
+```{code-cell} ipython3
+train_weekly = weather[(weather['year'] == 2010) & monday].index
 
 rows = []
-for d in (1, 2, 3, 5, 10):
-    coefs = np.polyfit(x.iloc[train], log_price.iloc[train], d)
+for d in (2, 4, 8, 12):
+    coefs = np.polyfit(day_x.loc[train_weekly], temp.loc[train_weekly], d)
     rows.append({'degree': d,
-                 'training RMSE': rmse(coefs, x.iloc[train], log_price.iloc[train]),
-                 'test RMSE': rmse(coefs, x.iloc[test], log_price.iloc[test])})
+                 'training RMSE': rmse(coefs, day_x.loc[train_weekly], temp.loc[train_weekly]),
+                 'test RMSE': rmse(coefs, day_x.loc[test_days], temp.loc[test_days])})
 
-pd.DataFrame(rows).set_index('degree').round(3)
+pd.DataFrame(rows).set_index('degree').round(2)
 ```
 
-The training RMSE, which reflects the empirical risk, falls as the degree rises, as it must.
+Now degrees 8 and 12 predict new days about as well as degree 4, since 52 days pin down the coefficients more precisely than 26.
 
-The test RMSE, which estimates the expected risk, falls from degree 1 to degree 2, but then stays flat: the more flexible curves fit the training houses slightly better, without predicting new houses any better.
+### Assumptions again
 
-So a quadratic is enough here.
+In both of our examples, the fitted curves were least reliable where data were thin: the oldest houses in Ames, and the ends of the year in Tokyo.
 
-(The test RMSE happens to be slightly lower than the training RMSE, because of which houses landed in each group, and with a different split the order is about as likely to be reversed.)
+For the temperatures, we know something that a polynomial does not: the temperature on 31 December is close to the temperature on 1 January, since the seasonal cycle repeats.
 
-Notice also that the typical error, roughly 30% of the price, is large: the year in which a house was built tells us only a little about its price.
+A polynomial's two ends are free to move apart, and with few data nearby, they often do.
 
-Here the gap between the empirical and the expected risk is small, because we have 2,000 houses for at most 11 coefficients.
-
-With fewer data or more flexible curves, the gap can be large, and that is the problem of overfitting, which we turn to next.
+A better assumption would be that the curve is periodic, or simply that it is smooth.
 
 ```{note}
-The rest of this lecture is under construction.
-
-It will cover overfitting and the trade-off between bias and variance.
+A section on smoothing, which builds on these assumptions, is under construction.
 ```
+
+## Cross-validation
+
+In the Tokyo example, the test RMSE told us that degree 4 predicts best, but we found this by looking at the data from 2011 to 2024.
+
+At the end of 2010 we would not have these data, so we could not choose the degree this way.
+
+Moreover, choosing the degree is itself a form of fitting, so if we choose it with the test data, the test error no longer measures out-of-sample fit.
+
+We need a way to choose the degree using only the 26 training days.
+
+The standard approach is [cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)), which repeats the split between training and test data inside the training data.
+
+Its simplest form, called leave-one-out cross-validation, works as follows, for each degree:
+
+1. Remove one of the 26 days, fit the polynomial to the other 25, and record the error in predicting the removed day.
+2. Repeat for each of the 26 days in turn.
+3. Compute the RMSE of the 26 recorded errors.
+
+Each recorded error is out-of-sample, since the removed day played no part in the fit, so the result estimates the test RMSE.
+
+We then choose the degree with the smallest cross-validation RMSE.
+
+In the code below, `keep` is an array of booleans that is `False` for the removed day and `True` for the others.
+
+```{code-cell} ipython3
+x_train = day_x.loc[train_days].to_numpy()
+y_train = temp.loc[train_days].to_numpy()
+n = len(x_train)
+
+cv_degrees = range(1, 11)
+cv_rmse = []
+for d in cv_degrees:
+    errors = []
+    for i in range(n):
+        keep = np.arange(n) != i
+        coefs = np.polyfit(x_train[keep], y_train[keep], d)
+        errors.append(y_train[i] - np.polyval(coefs, x_train[i]))
+    cv_rmse.append(np.sqrt(np.mean(np.square(errors))))
+
+best_degree = cv_degrees[np.argmin(cv_rmse)]
+best_degree
+```
+
+The next figure compares the cross-validation RMSE, computed from the 26 training days alone, with the test RMSE from {numref}`fig:pred-tokyo-rmse`.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Cross-validation and test error by degree
+    name: fig:pred-tokyo-cv
+---
+fig, ax = plt.subplots()
+ax.plot(cv_degrees, cv_rmse, 'o-', lw=2, color='C2',
+        label='cross-validation RMSE')
+ax.plot(cv_degrees, test_rmse[:len(cv_degrees)], 's-', lw=2, color='C1',
+        label='test RMSE')
+ax.set_yscale('log')
+ax.set_xlabel('degree')
+ax.set_ylabel('RMSE (°C, log scale)')
+ax.legend(loc='upper center')
+plt.show()
+```
+
+Cross-validation chooses degree 5.
+
+Its test RMSE is 2.78 degrees, close to the 2.65 of degree 4, the best possible choice, and we found it without using any data from after 2010.
+
+Near its minimum, the cross-validation RMSE is also a good estimate of the test RMSE: 2.87 against 2.78 at degree 5.
+
+Beyond degree 8 it rises much faster than the test RMSE.
+
+The reason is that removing the first or last training day forces the curve to predict beyond the range of the remaining days, which is where high-degree polynomials swing the most.
+
+At degree 10, these two days account for most of the cross-validation error.
+
+The test data are now used only once, to check the final choice, so the test error still measures out-of-sample fit.
+
+Leave-one-out is a special case of [k-fold cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)#k-fold_cross-validation), which splits the training data into $k$ groups, called folds, and removes one fold at a time.
+
+Leave-one-out is the case where $k$ equals the number of observations, while $k = 5$ or $k = 10$ are common choices for larger data sets, where fitting once for each observation would be slow.
+
+````{admonition} Details: cross-validation in scikit-learn
+:class: dropdown
+
+An AI asked to choose the degree by cross-validation will usually write something like the following, using [scikit-learn](https://scikit-learn.org/), which we met in {doc}`toolkit`.
+
+```python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import cross_val_score, LeaveOneOut
+
+X = x_train.reshape(-1, 1)    # scikit-learn wants a column of inputs
+for d in range(1, 11):
+    model = make_pipeline(PolynomialFeatures(d), LinearRegression())
+    scores = cross_val_score(model, X, y_train, cv=LeaveOneOut(),
+                             scoring='neg_mean_squared_error')
+    print(d, np.sqrt(-scores.mean()))
+```
+
+Here `make_pipeline` combines two steps, creating the powers of $x$ and fitting by least squares, and `cross_val_score` returns one score per fold, with a minus sign, since scikit-learn treats larger scores as better.
+
+This code gives the same numbers as our loop.
+
+But AI-written code often has `cv=5` in place of `cv=LeaveOneOut()`, and here there is a trap.
+
+With `cv=5`, scikit-learn splits the data into 5 consecutive blocks, without shuffling.
+
+Our training days are sorted by date, so each block is a stretch of the year, and each fit must predict a stretch of the year beyond the range of its own data.
+
+For 2010, the resulting cross-validation RMSE is between 9 and 16 degrees at every degree from 1 to 5, far above the test RMSE, and if we repeat the exercise for each later year, it chooses the quadratic in 5 of the 14 years.
+
+Shuffling the data first, with `cv=KFold(5, shuffle=True)`, avoids this problem, although with only 26 days the choice of degree then depends on the random split.
+````
+
+## Empirical and expected risk
+
+In this section we state the ideas of this lecture more precisely.
+
+### Loss functions
+
+To judge a prediction rule, we first need to say how costly each error is.
+
+A [loss function](https://en.wikipedia.org/wiki/Loss_function) $\ell(y, \hat y)$ gives the cost of predicting $\hat y$ when the outcome is $y$.
+
+In this lecture we used the squared loss
+
+$$
+\ell(y, \hat y) = (y - \hat y)^2
+$$
+
+which penalizes large errors heavily.
+
+Other choices are common.
+
+The absolute loss $|y - \hat y|$ penalizes large errors less heavily, and it is the loss behind least absolute deviations in {doc}`bivariate_dist`.
+
+When the outcome is a category, such as whether a borrower defaults, the 0-1 loss counts each wrong prediction as 1 and each correct one as 0.
+
+The choice of loss function is part of the problem we pose, rather than something the data decide.
+
+### Expected risk
+
+Suppose that each observation is a draw of a pair $(X, Y)$ from a joint distribution, such as the day of the year and the temperature on that day.
+
+The **expected risk** of a prediction rule $f$ is its average loss over this distribution:
+
+$$
+R(f) = \mathbb E \, \ell(Y, f(X))
+$$
+
+This is the out-of-sample fit made precise: it is the average loss on a new observation, drawn from the same distribution as the data.
+
+Under the squared loss, $\sqrt{R(f)}$ is the RMSE that $f$ would have on an unlimited supply of new observations, measured in the same units as $Y$.
+
+We cannot compute $R(f)$, since we do not know the distribution.
+
+### Empirical risk
+
+Given data $(x_1, y_1), \ldots, (x_n, y_n)$, the **empirical risk** of $f$ is its average loss on the data:
+
+$$
+\hat R(f) = \frac{1}{n} \sum_{i=1}^n \ell(y_i, f(x_i))
+$$
+
+With the squared loss, $\hat R(f)$ is the mean squared error, the square of the RMSE.
+
+So fitting a polynomial of degree $d$ by least squares chooses, among all polynomials of degree $d$, the one with the smallest empirical risk on the training data.
+
+This approach to prediction, which chooses a rule from some set of candidates by minimizing the empirical risk, is called [empirical risk minimization](https://en.wikipedia.org/wiki/Empirical_risk_minimization).
+
+### Estimating the expected risk
+
+Suppose first that the rule $f$ is fixed before we see the data, and that the observations are independent draws from the distribution.
+
+Then $\hat R(f)$ is a sample mean of the losses $\ell(y_i, f(x_i))$, so by the law of large numbers from {doc}`observed_distributions`, it is close to $R(f)$ when $n$ is large.
+
+This is why the test error estimates the expected risk of a fitted curve $\hat f$: the test data played no part in choosing $\hat f$, so on the test data $\hat f$ is a fixed rule.
+
+This includes the choice of the degree, which is why we chose it by cross-validation on the training data, rather than by looking at the test error.
+
+The training error is different, because $\hat f$ was chosen to make the empirical risk on the training data as small as possible.
+
+So the training error $\hat R(\hat f)$ is on average below the expected risk $R(\hat f)$.
+
+The more flexible the set of candidate rules, the more likely it is that one of them fits the noise in the training data, and so the larger this gap tends to be.
+
+This is the second idea of the introduction, and the Tokyo example showed it at work: with 26 days, the gap between training and test error grew rapidly with the degree.
+
+In terms of the quantities we computed for Tokyo:
+
+* the training RMSE is $\sqrt{\hat R(\hat f)}$, the square root of the empirical risk of $\hat f$ on the training days, and
+* the test RMSE is the square root of the empirical risk of $\hat f$ on the test days, which estimates $\sqrt{R(\hat f)}$, the typical size of an error on a new day.
+
+```{note}
+The framework of expected and empirical risk, and the analysis of how the complexity of a set of rules governs the gap between them, are due largely to [Vladimir Vapnik](https://en.wikipedia.org/wiki/Vladimir_Vapnik) and [Alexey Chervonenkis](https://en.wikipedia.org/wiki/Alexey_Chervonenkis), who developed them in Moscow from the 1960s {cite}`vapnik1971uniform`.
+
+{cite:t}`vapnik2000nature` gives a less technical account.
+```
+
+### The best possible rule
+
+Which rule would have the smallest expected risk, if we knew the distribution and could choose any function at all?
+
+Under the squared loss, the answer is the conditional mean $f^*(x) = \mathbb E[Y \mid X = x]$ from {doc}`bivariate_dist`.
+
+Its expected risk is the average variance of $Y$ given $X$, the part of $Y$ that $X$ cannot predict.
+
+The expected risk of a fitted curve lies above this minimum, and the {ref}`bias-variance decomposition <pred:bias-variance>` splits the excess, averaged over samples, into squared bias and variance.

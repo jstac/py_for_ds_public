@@ -16,16 +16,18 @@ kernelspec:
 ```{index} single: Observed Distributions
 ```
 
-In {doc}`prob_dist` we studied probability distributions, which are one component of probability theory.
+In a {doc}`previous lecture <prob_dist>` we introduced a range of well-known probability distributions.
 
 In this lecture we turn to observed data --- sets of numbers that we measure or collect.
 
-What is the connection between these data and probability distributions?
+What is the connection between these data and those probability distributions?
 
 In this lecture we attempt to answer this question.
 
-Along the way, we discuss how to summarize and visualize such data, when a sample tells us about the distribution it came from, and how to
-determine which probability distribution best describes a given data set.
+Along the way, we discuss 
+
+1. how to summarize and visualize such data, and 
+2. how to determine which probability distribution best describes a given data set.
 
 We use the following imports.
 
@@ -46,7 +48,7 @@ np.set_printoptions(legacy='1.25')
 
 ## Histograms
 
-Suppose we have a new data set on a single variable.
+Suppose we have new data on a single variable.
 
 A natural first step is to visualize it without adding any assumptions.
 
@@ -55,8 +57,8 @@ A standard way to do this is via a [histogram](https://en.wikipedia.org/wiki/His
 Let's start with the sale prices of 2,930 houses sold in Ames, Iowa between 2006 and 2010, which come with a few characteristics of each house {cite}`decock2011ames`.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/ames_house_prices.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'ames_house_prices.csv'
 houses = pd.read_csv(url)
 price = houses['price']
 houses.head()
@@ -102,8 +104,8 @@ plt.show()
 For a second example, let's look at the GDP of each country in 2025, in US dollars, from the [World Bank](https://data.worldbank.org/indicator/NY.GDP.MKTP.CD).
 
 ```{code-cell} ipython3
-url = ('https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
-       '_static/lecture_specific/observed_distributions/gdp_by_country_2025.csv')
+base = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
+url = base + '_static/lecture_specific/observed_distributions/gdp_by_country_2025.csv'
 gdp = pd.read_csv(url)
 gdp.head()
 ```
@@ -138,6 +140,8 @@ On a log scale, the distribution is close to symmetric.
 
 
 ## Sample moments and quantiles
+
+We've just discussed a simple method for visualizing data (histograms).
 
 A common next step is to summarize the data using sample moments and quantiles.
 
@@ -230,15 +234,16 @@ Let's try it on the heights of US adult women, which we saw in {numref}`fig:us-h
 ```
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/us_adult_heights.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'us_adult_heights.csv'
 heights = pd.read_csv(url)
 female = heights[heights['sex'] == 'female']['height_cm']
 
 scipy.stats.skew(female), scipy.stats.kurtosis(female)
 ```
 
-Both numbers are close to zero, which is consistent with the histograms in {doc}`prob_dist`.
+Both numbers are close to zero, which is consistent with (or, at least, provides
+no strong evidence against) a normal distribution.
 
 Now let's compute the same statistics for the house prices.
 
@@ -273,13 +278,13 @@ Our last example runs in the opposite direction.
 The next cell reads the number of deaths in Japan in 2023 at each single year of age, from the [World Population Prospects](https://population.un.org/wpp/) of the United Nations.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/japan_deaths_by_age.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'japan_deaths_by_age.csv'
 deaths = pd.read_csv(url)
 deaths.tail()
 ```
 
-Since the data are counts at each age, a bar chart shows the distribution directly.
+The data are already counts by age, so a bar chart of the counts plays the role of a histogram for age at death.
 
 ```{code-cell} ipython3
 ---
@@ -299,9 +304,15 @@ Deaths cluster at high ages, with a long tail running down towards zero --- the 
 
 The last bar is taller than its neighbors because it is recorded as "100 and over", so it counts every death above age 100, not just deaths at age 100.
 
-Checking for artifacts like this is an important part of looking at data.
-
 To compute statistics, we first expand the counts into a data set with one observation per death.
+
+For this we can use `np.repeat`, which repeats each value the number of times given by the matching count.
+
+```{code-cell} ipython3
+np.repeat([20, 21, 22], [2, 0, 3])
+```
+
+Applied to the mortality data, it repeats each age as many times as there were deaths at that age.
 
 ```{code-cell} ipython3
 age_at_death = np.repeat(deaths['age'], deaths['deaths_total'])
@@ -376,15 +387,25 @@ The gap between mean and median can be far larger for wealth, which has a very l
 The next cell reads the net worth of US households in 2022, from the Federal Reserve's [Survey of Consumer Finances](https://en.wikipedia.org/wiki/Survey_of_Consumer_Finances).
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/us_household_net_worth_2022.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'us_household_net_worth_2022.csv'
 wealth = pd.read_csv(url)
 wealth.head()
 ```
 
-The survey deliberately includes extra wealthy households, since a random sample would contain very few of them.
+Each row has a weight `wgt`, which is the number of US households that the row represents, and we use these weights when computing statistics.
 
-To compensate, each row has a weight `wgt`, which is the number of US households that the row represents, and we use these weights when computing statistics.
+```{note}
+The weights differ across rows because of how the survey is designed.
+
+A purely random sample of a few thousand households would contain only a handful of very wealthy ones.
+
+Since these households hold a large share of total wealth, an estimate such as mean wealth would depend heavily on which few of them happened to be drawn.
+
+For this reason the survey deliberately includes more wealthy households than a random sample would (although it excludes the very richest: anyone on the [Forbes 400](https://en.wikipedia.org/wiki/Forbes_400) list).
+
+Each wealthy household in the sample therefore represents fewer households in the population, and so has a smaller weight.
+```
 
 If row $i$ has net worth $x_i$ and weight $w_i$, then the weighted mean is
 
@@ -547,21 +568,22 @@ plt.show()
 
 The KDE has no bins, but it does have a choice to make: the bandwidth.
 
-Let's look at the log sale price data at three bandwidths, using the `kdeplot` function from Seaborn, where `bw_adjust` scales its default choice.
+Let's look at the log sale price data at four bandwidths, using the `kdeplot` function from Seaborn, where `bw_adjust` scales its default choice.
 
 ```{code-cell} ipython3
 ---
 mystnb:
   figure:
-    caption: KDE of log prices at three bandwidths
+    caption: KDE of log prices at four bandwidths
     name: fig:log-price-kde-bw
 ---
-fig, ax = plt.subplots()
-for bw in (0.1, 0.5, 2):
-    sns.kdeplot(log_price, ax=ax, bw_adjust=bw, lw=2, label=f'bw_adjust={bw}')
-ax.set_xlabel('log of sale price')
-ax.set_ylabel('density')
-ax.legend()
+fig, axes = plt.subplots(2, 2, sharex=True, sharey=True, figsize=(10, 6))
+for ax, bw in zip(axes.flat, (0.1, 0.5, 1, 2)):
+    sns.kdeplot(log_price, ax=ax, bw_adjust=bw, lw=2)
+    ax.set_title(f'bw_adjust={bw}')
+    ax.set_xlabel('log of sale price')
+    ax.set_ylabel('density')
+    ax.label_outer()
 plt.show()
 ```
 
@@ -595,6 +617,14 @@ A [box-and-whisker plot](https://en.wikipedia.org/wiki/Box_plot) (or box plot) s
 The box spans the first and third quartiles, and the line inside it is the median.
 
 The whiskers extend to the most extreme observations lying within 1.5 times the height of the box, and observations beyond them are plotted individually.
+
+```{note}
+The factor 1.5 is a convention introduced by [John Tukey](https://en.wikipedia.org/wiki/John_Tukey), who invented the box plot.
+
+For normally distributed data, only about 0.7% of observations fall beyond the whiskers.
+
+The factor can be changed with the `whis` argument of `boxplot`.
+```
 
 Box plots discard a lot of information, which makes them well suited to comparing many groups at once.
 
@@ -806,9 +836,11 @@ The reason is that the observations after the first one carry no information we 
 ```{note}
 Independence is a clean sufficient condition rather than a necessary one.
 
-Many dependent samples work perfectly well, as we see in {doc}`markov_chains`.
+The LLN still holds for many dependent samples, as we see in {doc}`markov_chains`.
 
-What matters is that new observations keep bringing new information, which the example above destroys entirely.
+What matters is that new observations keep bringing new information.
+
+Dependence usually reduces how much each observation brings, so more data are needed for the same accuracy, and the example above is the extreme case, where they bring none.
 ```
 
 ### When sample means fail
@@ -890,17 +922,26 @@ The question has two parts.
 
 First, we must choose a [parametric class](https://en.wikipedia.org/wiki/Parametric_family) --- a set of distributions indexed by a small number of parameters.
 
-For example, the normal distributions form a parametric class, indexed by the mean $\mu$ and the standard deviation $\sigma$.
+Here are some examples, all discussed in {doc}`prob_dist`:
+
+* the normal distributions, indexed by the mean $\mu$ and the standard deviation $\sigma$,
+* the lognormal distributions, indexed by $\mu$ and $\sigma$, the mean and standard deviation of $\log X$,
+* the gamma distributions, indexed by $\alpha$ and $\beta$, and
+* the Poisson distributions, indexed by $\lambda$.
 
 Second, having chosen a class, we must choose the parameters within it that make the fit as close as possible.
 
-We start with the parameters, since we have to be able to fit a class before we can judge it.
+We are going to start with the second step, supposing that the right parametric
+class is given to us.
 
-We fit parameters by the method of moments and apply this to house prices, then develop Q-Q plots as a tool for comparing fits, and use them to choose a class for the house price data.
+Then we'll work backwards to the first step --- choosing the parametric class.
+
 
 ### The method of moments
 
-One simple and general strategy is the [method of moments](https://en.wikipedia.org/wiki/Method_of_moments_(statistics)).
+Estimating parameters is a major topic in statistics.
+
+One simple and intuitive strategy is the [method of moments](https://en.wikipedia.org/wiki/Method_of_moments_(statistics)).
 
 If the class has $k$ parameters, we
 
@@ -908,16 +949,30 @@ If the class has $k$ parameters, we
 2. write down the corresponding population moments as functions of the parameters, and
 3. choose the parameters that make the two sets of numbers equal.
 
-In effect we are asking the distribution to reproduce the features of the data that we consider most important.
+Below we look at some examples.
 
-When the class has two parameters, as in the examples below, we match the sample mean $\bar x$ and the sample variance $s^2$.
+In these examples, we imagine that we are working with a data set $\{x_1, \ldots, x_n\}$.
+
+As usual, we denote the sample mean of the data by $\bar x$ and the sample variance by $s^2$.
+
 
 ```{prf:example} Normal
 :label: obs_mom_normal
 
-The normal distribution has parameters $\mu$ and $\sigma$, with mean $\mu$ and variance $\sigma^2$.
+Consider the class of all normal distributions $N(\mu, \sigma)$, where 
 
-Matching moments gives
+* $\mu$ can be any number and
+* $\sigma$ can be any positive number.
+
+Given parameters $\mu$ and $\sigma$, the mean and variance are $\mu$ and $\sigma^2$ respectively.
+
+Matching moments means setting these two moments to their sample counterparts,
+which gives $\mu = \bar x$ and $\sigma^2 = s^2$.
+
+Equivalently, $\mu = \bar x$ and $\sigma = s$.
+
+Normally we put hats on $\mu$ and $\sigma$ in this setting to indicate that they
+depend on that data:
 
 $$
 \hat \mu = \bar x
@@ -925,8 +980,10 @@ $$
 \hat \sigma = s
 $$
 
-We used this fit in {doc}`prob_dist`, for the heights of US adults.
+In fact we already used this fit in {doc}`prob_dist`, for the heights of US adults.
 ```
+
+
 
 ```{prf:example} Lognormal
 :label: obs_mom_lognormal
@@ -939,12 +996,12 @@ $$
 \mathbb{V}[X] = \left[ \exp(\sigma^2) - 1 \right] \exp(2\mu + \sigma^2)
 $$
 
-Setting these equal to $\bar x$ and $s^2$ and solving gives
+We set $\mathbb{E}[X]$ and $\mathbb{V}[X]$ equal to $\bar x$ and $s^2$, and then solve for $\mu$ and $\sigma$ to get
 
 $$
-\hat \sigma^2 = \ln \left( 1 + \frac{s^2}{\bar x^2} \right)
+\hat \sigma^2 = \log \left( 1 + \frac{s^2}{\bar x^2} \right)
 \qquad \text{and} \qquad
-\hat \mu = \ln \bar x - \frac{\hat \sigma^2}{2}
+\hat \mu = \log \bar x - \frac{\hat \sigma^2}{2}
 $$
 ```
 
@@ -981,56 +1038,76 @@ def fit_gamma(sample):
 
 Each function returns a distribution object of the kind we worked with in {doc}`prob_dist`.
 
-(observed_distributions:house_prices)=
-### Application: house prices
-
-Let's apply these ideas to the Ames house prices that we met at the start of the lecture, which serve as our running example for the rest of this section.
-
-Recall from {numref}`fig:price-hist` that prices are positive and have a long right tail.
-
-This makes the lognormal and gamma distributions natural candidates, since they live on $(0, \infty)$ and can be right-skewed.
-
-We fit the normal distribution as well, for comparison.
-
-First, let's check that the fitted lognormal reproduces the mean of the data, as it was constructed to do.
+Let's apply these fits to the Ames house prices that we met at the start of the lecture, which serve as our running example for the rest of this section.
 
 ```{code-cell} ipython3
-u = fit_lognormal(price)
-u.mean(), price.mean()
+fits = {'normal': fit_normal(price),
+        'lognormal': fit_lognormal(price),
+        'gamma': fit_gamma(price)}
 ```
 
-Now let's plot the three fitted densities against a histogram of the data.
+The next function plots a fitted density against a histogram of the prices.
+
+```{code-cell} ipython3
+x_grid = np.linspace(0, price.max(), 400)
+
+def plot_fit(u, ax):
+    "Plot the density of u against a histogram of the house prices."
+    ax.hist(price, bins=50, density=True, alpha=0.25, color='C0')
+    ax.plot(x_grid, u.pdf(x_grid), lw=2, color='C1')
+    ax.set_xlabel('sale price (US$)')
+    ax.set_ylabel('density')
+```
+
+Here is the fitted normal distribution.
 
 ```{code-cell} ipython3
 ---
 mystnb:
   figure:
-    caption: Three fitted densities for house prices
-    name: fig:price-densities
+    caption: House prices and a fitted normal density
+    name: fig:price-normal-fit
 ---
-fits = {'normal': fit_normal(price),
-        'lognormal': fit_lognormal(price),
-        'gamma': fit_gamma(price)}
-
-x_grid = np.linspace(0, price.max(), 400)
-
 fig, ax = plt.subplots()
-ax.hist(price, bins=50, density=True, alpha=0.25, color='C0')
-for label, u in fits.items():
-    ax.plot(x_grid, u.pdf(x_grid), lw=2, alpha=0.8, label=label)
-ax.set_xlabel('sale price (US$)')
-ax.set_ylabel('density')
-ax.legend()
+plot_fit(fits['normal'], ax)
 plt.show()
 ```
 
-The normal density is visibly wrong: it is symmetric, while the data are not, and it puts weight on negative prices.
+Here is the fitted lognormal distribution.
 
-The other two look plausible.
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: House prices and a fitted lognormal density
+    name: fig:price-lognormal-fit
+---
+fig, ax = plt.subplots()
+plot_fit(fits['lognormal'], ax)
+plt.show()
+```
 
-To choose between them we need something sharper than a glance at a figure, and the next subsection provides one.
+And here is the fitted gamma distribution.
 
-### Q-Q plots
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: House prices and a fitted gamma density
+    name: fig:price-gamma-fit
+---
+fig, ax = plt.subplots()
+plot_fit(fits['gamma'], ax)
+plt.show()
+```
+
+Each fitted distribution has the same mean and variance as the data, since that is how the method of moments chose its parameters.
+
+Before we choose among them, we need a way to judge how well a fitted distribution describes the data.
+
+There are many ways to do this, some of which are 
+
+### Checking a fit: Q-Q plots
 
 A [Q-Q plot](https://en.wikipedia.org/wiki/Q-Q_plot) (short for quantile-quantile plot) compares two distributions by plotting their quantiles against each other.
 
@@ -1182,11 +1259,40 @@ In other words, GDP across countries is roughly lognormal.
 
 At the top, the largest economies sit slightly below the line, so the upper tail is a little thinner than the fitted normal predicts.
 
-### Back to the house price data
+### Choosing a parametric class
 
-In {ref}`our application <observed_distributions:house_prices>`, we fitted three classes to house prices, but a glance at the densities could not tell us whether the lognormal or the gamma fits better.
+We now return to the first part of our question: which parametric class should we use for the house prices?
 
-Q-Q plots let us decide, which answers the first part of our question: choosing a parametric class.
+Recall from {numref}`fig:price-hist` that prices are positive and have a long right tail.
+
+This makes the lognormal and gamma distributions natural candidates, since they live on $(0, \infty)$ and can be right-skewed.
+
+The normal distribution serves as a benchmark.
+
+Let's start by plotting the three fitted densities together.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Three fitted densities for house prices
+    name: fig:price-densities
+---
+fig, ax = plt.subplots()
+ax.hist(price, bins=50, density=True, alpha=0.25, color='C0')
+for label, u in fits.items():
+    ax.plot(x_grid, u.pdf(x_grid), lw=2, alpha=0.8, label=label)
+ax.set_xlabel('sale price (US$)')
+ax.set_ylabel('density')
+ax.legend()
+plt.show()
+```
+
+The normal density is visibly wrong: it is symmetric, while the data are not, and it puts weight on negative prices.
+
+The other two look plausible, but the densities cannot tell us which is better.
+
+Q-Q plots give a sharper comparison.
 
 Here is the Q-Q plot for each of the three fits.
 
@@ -1235,8 +1341,8 @@ As a second application, let's see how the normal distribution fares with data t
 We look at the monthly return on Amazon shares from January 2000 to December 2023, measured as the percent change in the share price over each month, using closing prices from [Yahoo Finance](https://finance.yahoo.com/quote/AMZN/history/) that are adjusted for stock splits.
 
 ```{code-cell} ipython3
-url = ('https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
-       '_static/lecture_specific/observed_distributions/amazon_monthly_close.csv')
+base = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
+url = base + '_static/lecture_specific/observed_distributions/amazon_monthly_close.csv'
 prices = pd.read_csv(url, index_col='date', parse_dates=True)['close']
 returns = prices.pct_change().dropna() * 100
 ```
@@ -1318,7 +1424,7 @@ print(wealth['networth'].median(), median_wealth)
 
 The code ignores the survey weights.
 
-The survey deliberately includes extra wealthy households, so treating each row as equally important overstates wealth.
+The survey deliberately includes more wealthy households than a random sample would, so treating each row as equally important overstates wealth.
 
 The unweighted mean is about 19 times the weighted mean, and the unweighted median is about twice the weighted median.
 
@@ -1408,8 +1514,8 @@ A Q-Q plot displays such recording conventions very clearly, since they show up 
 The next data set records the full-time score of every match in ten seasons of the English Premier League.
 
 ```{code-block} python3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/epl_match_goals.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'epl_match_goals.csv'
 matches = pd.read_csv(url)
 ```
 
@@ -1431,8 +1537,8 @@ Why might this model work well for goals?
 The columns `home_goals` and `away_goals` hold the scores.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/epl_match_goals.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'epl_match_goals.csv'
 matches = pd.read_csv(url)
 goals = matches['home_goals'] + matches['away_goals']
 goals.mean(), goals.var()
@@ -1472,8 +1578,8 @@ Goals are rare events, arising at a roughly constant rate over the course of a m
 The next data set records every earthquake of magnitude 5 and above in the region around Japan between 2000 and 2024, as reported by the [US Geological Survey](https://earthquake.usgs.gov/earthquakes/search/).
 
 ```{code-block} python3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/japan_earthquakes.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'japan_earthquakes.csv'
 quakes = pd.read_csv(url)
 ```
 
@@ -1497,8 +1603,8 @@ Does the model hold up?
 Here is one solution.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/japan_earthquakes.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'japan_earthquakes.csv'
 quakes = pd.read_csv(url)
 
 times = pd.to_datetime(quakes['time'], format='ISO8601')

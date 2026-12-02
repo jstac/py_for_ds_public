@@ -49,8 +49,8 @@ mystnb:
     name: fig:bivariate-ames-scatter
 tags: [hide-input]
 ---
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/ames_house_prices.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'ames_house_prices.csv'
 houses = pd.read_csv(url)
 price = houses['price']
 area = houses['living_area_sqft']
@@ -733,8 +733,8 @@ Let's use regression on a question of policy interest: how does life expectancy 
 The data come from [Our World in Data](https://ourworldindata.org/grapher/life-expectancy-vs-gdp-per-capita), and we use 2018, the most recent year in which this data set has both series.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/life-expectancy-vs-gdp-per-capita.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'life-expectancy-vs-gdp-per-capita.csv'
 columns = ['Code', 'Year', 'Life expectancy at birth (historical)',
            'GDP per capita']
 gdp_life = pd.read_csv(url, usecols=columns)[columns].dropna()
@@ -812,8 +812,8 @@ Here is a real example, using data on the 50 US states and the District of Colum
 For each one we have Donald Trump's percentage share of the 2024 presidential vote, from the Federal Election Commission, and life expectancy at birth in 2021, from the US National Center for Health Statistics.
 
 ```{code-cell} ipython3
-url = ('https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
-       '_static/lecture_specific/bivariate_dist/state_votes_life_expectancy.csv')
+base = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
+url = base + '_static/lecture_specific/bivariate_dist/state_votes_life_expectancy.csv'
 states = pd.read_csv(url)
 states.head()
 ```

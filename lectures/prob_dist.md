@@ -20,10 +20,10 @@ In this lecture we give a quick introduction to probability distributions using 
 
 This lecture is the first of two.
 
-The current lecture is mainly (but not entirely) theoretical.
+The current lecture focuses mainly on probability theory.
 
-The second, {doc}`observed_distributions`, focuses more on observed data and its connection to probability
-distributions.
+The second, {doc}`observed_distributions`, focuses more on statistics: observed
+data and its connection to probability distributions.
 
 We begin with some imports.
 
@@ -50,8 +50,8 @@ mystnb:
     name: fig:us-heights
 tags: [hide-input]
 ---
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/us_adult_heights.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'us_adult_heights.csv'
 heights = pd.read_csv(url)
 male = heights[heights['sex'] == 'male']['height_cm']
 female = heights[heights['sex'] == 'female']['height_cm']
@@ -123,8 +123,8 @@ mystnb:
     name: fig:japan-age
 tags: [hide-input]
 ---
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/japan_population_by_age.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'japan_population_by_age.csv'
 data = pd.read_csv(url)
 age = data['age']                          # 0, 1, ..., 100 and over
 population = data['japanese_population']   # in thousands

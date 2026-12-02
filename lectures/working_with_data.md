@@ -226,8 +226,8 @@ The dataset contains the following indicators
 We'll read this in from a URL using the `pandas` function `read_csv`.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
-       'gdp_population_by_country_2000.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'gdp_population_by_country_2000.csv'
 df = pd.read_csv(url)
 type(df)
 ```

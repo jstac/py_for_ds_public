@@ -308,8 +308,8 @@ The two methods do not always agree, as we see {ref}`below <mle_vs_mom>`.
 Let's look at the log likelihood for the heights of US adult women, which we fitted with a normal distribution in {doc}`prob_dist`.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/us_adult_heights.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'us_adult_heights.csv'
 heights = pd.read_csv(url)
 female = heights[heights['sex'] == 'female']['height_cm'].to_numpy()
 ```
@@ -368,8 +368,8 @@ Instead we use an optimization routine, which searches for the maximum by moving
 As an example, let's fit the gamma distribution to the Ames house prices, which we fitted by the method of moments in {doc}`observed_distributions`.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/ames_house_prices.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'ames_house_prices.csv'
 houses = pd.read_csv(url)
 price = houses['price'].to_numpy() / 1_000    # price in thousands of dollars
 ```
@@ -773,8 +773,8 @@ The [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution) w
 (SciPy's `scipy.stats.poisson.logpmf` computes $\ln f(x; \lambda)$.)
 
 ```{code-block} python3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/epl_match_goals.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'epl_match_goals.csv'
 matches = pd.read_csv(url)
 goals = matches['home_goals'] + matches['away_goals']
 ```
@@ -805,8 +805,8 @@ So, as for the loan and normal examples, maximum likelihood agrees with the meth
 Here is the check.
 
 ```{code-cell} ipython3
-url = ('https://github.com/QuantEcon/data-lectures/raw/main/'
-       'lectures/epl_match_goals.csv')
+base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
+url = base + 'epl_match_goals.csv'
 matches = pd.read_csv(url)
 goals = matches['home_goals'] + matches['away_goals']
 

@@ -517,8 +517,8 @@ mystnb:
     name: japan_map
 tags: [hide-input]
 ---
-url = ('https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
-       '_static/lecture_specific/toolkit/japan_prefectures.geojson')
+base = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
+url = base + '_static/lecture_specific/toolkit/japan_prefectures.geojson'
 
 with urllib.request.urlopen(url) as f:
     japan = json.load(f)

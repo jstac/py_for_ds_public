@@ -11,7 +11,7 @@ kernelspec:
   name: python3
 ---
 
-# Bivariate Distributions, Correlation and Simple Regression
+# Bivariate Distributions and Linear Regression
 
 ```{index} single: Bivariate Distributions
 ```

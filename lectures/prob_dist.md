@@ -973,6 +973,10 @@ $$
 
 This distribution has two parameters, $\alpha > 0$ and $\beta > 0$.
 
+Here $\alpha$ is called the shape parameter and $\beta$ the rate parameter.
+
+SciPy instead uses the scale $1/\beta$, which is why we pass `scale=1/β` below.
+
 It can be shown that, for this distribution, the mean is $\alpha / \beta$ and
 the variance is $\alpha / \beta^2$.
 

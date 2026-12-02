@@ -1105,9 +1105,13 @@ Each fitted distribution has the same mean and variance as the data, since that 
 
 Before we choose among them, we need a way to judge how well a fitted distribution describes the data.
 
-There are many ways to do this, some of which are 
+(For example, how well does the fitted gamma distribution in {numref}`fig:price-gamma-fit` match the observed distribution of prices?)
 
-### Checking a fit: Q-Q plots
+There are many ways to do this, some of which are quite sophisticated.
+
+Here we discuss a simple but useful option: Q-Q plots.
+
+### Q-Q plots
 
 A [Q-Q plot](https://en.wikipedia.org/wiki/Q-Q_plot) (short for quantile-quantile plot) compares two distributions by plotting their quantiles against each other.
 
@@ -1121,6 +1125,31 @@ draws = u.rvs(100, random_state=1234)
 ```
 
 Let's compare the deciles of this sample, which are its {ref}`sample quantiles <observed_distributions:quantiles>` of order $\tau = 0.1, 0.2, \ldots, 0.9$, with the deciles of the normal distribution.
+
+For example, the 0.8 quantile of the normal distribution is the point below which the area under its density is 0.8.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: The 0.8 quantile of the standard normal distribution
+    name: fig:normal-quantile-area
+tags: [hide-input]
+---
+q_80 = u.ppf(0.8)
+z_grid = np.linspace(-3.5, 3.5, 400)
+
+fig, ax = plt.subplots()
+ax.plot(z_grid, u.pdf(z_grid), lw=2)
+ax.fill_between(z_grid, u.pdf(z_grid), where=z_grid <= q_80, alpha=0.3)
+ax.axvline(q_80, color='k', ls='--', lw=1)
+ax.text(-0.4, 0.12, 'area = 0.8', ha='center')
+ax.text(q_80 + 0.1, 0.35, f'0.8 quantile = {q_80:.2f}')
+ax.set_xlabel('x')
+ax.set_ylabel('density')
+ax.set_ylim(0, 0.45)
+plt.show()
+```
 
 We obtain the latter from the {ref}`quantile function <prob_dist:quantile_function>` $F^{-1}$ of the normal distribution, which SciPy calls `ppf`.
 
@@ -1186,11 +1215,37 @@ If the sample is drawn from the normal distribution, then each sample decile sho
 
 Here they do, and the small departures are due to sampling noise.
 
-Nine deciles use only part of the information in the sample.
+With a larger sample, the sampling noise shrinks.
 
-With $n$ observations we can use $n$ quantile levels instead, one for each observation.
+Here is the same figure with 10,000 observations instead of 100.
 
-Also, with real data we do not know the distribution that generated the sample, so we compare the sample with a fitted distribution, such as a normal distribution fitted by the method of moments.
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Q-Q plot of the deciles, 10,000 observations
+    name: fig:qq-deciles-10000
+---
+draws_large = u.rvs(10_000, random_state=1234)
+
+fig, ax = plt.subplots()
+ax.plot(u.ppf(τ), np.quantile(draws_large, τ), 'o')
+ax.plot([lo, hi], [lo, hi], 'k--', lw=2, label='45 degree line')
+ax.set_xlabel('normal deciles')
+ax.set_ylabel('sample deciles')
+ax.legend()
+plt.show()
+```
+
+The points now lie almost exactly on the line.
+
+### Checking a fit with Q-Q plots
+
+To turn this idea into a practical tool for checking a fit, we make two changes.
+
+First, nine deciles use only part of the information in the sample, so with $n$ observations we use $n$ quantile levels instead, one for each observation.
+
+Second, with real data we do not know the distribution that generated the sample, so we compare the sample with a fitted distribution, such as a normal distribution fitted by the method of moments.
 
 For a sample of size $n$, we sort the data
 
@@ -1261,7 +1316,7 @@ At the top, the largest economies sit slightly below the line, so the upper tail
 
 ### Choosing a parametric class
 
-We now return to the first part of our question: which parametric class should we use for the house prices?
+We now return to the house prices and take the step we postponed at the start of this section: choosing a parametric class.
 
 Recall from {numref}`fig:price-hist` that prices are positive and have a long right tail.
 
@@ -1294,33 +1349,30 @@ The other two look plausible, but the densities cannot tell us which is better.
 
 Q-Q plots give a sharper comparison.
 
-Here is the Q-Q plot for each of the three fits.
+Here are the Q-Q plots for the gamma and lognormal fits.
 
 ```{code-cell} ipython3
 ---
 mystnb:
   figure:
-    caption: House prices against three fitted classes
+    caption: House prices against the fitted gamma and lognormal distributions
     name: fig:qq-price-classes
 ---
-fig, axes = plt.subplots(1, 3, sharey=True, figsize=(12, 4))
-for ax, (label, u) in zip(axes, fits.items()):
-    qq_plot(price, u, ax)
+fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 4))
+for ax, label in zip(axes, ['gamma', 'lognormal']):
+    qq_plot(price, fits[label], ax)
     ax.set_title(label)
     ax.tick_params(axis='x', rotation=30)
-for ax in axes[1:]:
-    ax.set_ylabel('')
+axes[1].set_ylabel('')
 plt.tight_layout()
 plt.show()
 ```
 
 The shape of a departure tells us how a fit fails.
 
-In the normal panel the points curve upwards: towards the right, the sample quantiles are far larger than the fitted ones, so the data have a longer right tail than the normal distribution allows.
+In the gamma panel the points rise above the line at the top: there, the sample quantiles are larger than the fitted ones, so the data have a longer right tail than the gamma distribution allows.
 
-The gamma does better, but its points still rise above the line at the top, so its right tail is too short.
-
-The lognormal comes closest, with the points near the line almost everywhere.
+The lognormal is better, with the points near the line almost everywhere.
 
 This agrees with what we found {ref}`earlier <observed_distributions:higher_moments>`, where taking logs of the prices produced a sample skewness of almost zero.
 
@@ -1494,9 +1546,7 @@ qq_plot(age_at_death, fit_normal(age_at_death), ax)
 plt.show()
 ```
 
-The points bend downwards, which is the mirror image of the normal panel in {numref}`fig:qq-price-classes`.
-
-At the left-hand end the sample quantiles fall well below the fitted ones, because the data have a long left tail of deaths at young ages that the normal distribution cannot reproduce.
+The points bend downwards at the left-hand end, where the sample quantiles fall well below the fitted ones, because the data have a long left tail of deaths at young ages that the normal distribution cannot reproduce.
 
 The figure also shows a second, unrelated problem: the points run flat along $y = 100$ at the right-hand end.
 

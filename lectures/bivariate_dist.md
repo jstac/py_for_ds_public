@@ -24,7 +24,6 @@ For example, do larger houses tend to sell for more?
 
 In this lecture we study joint distributions and correlation, and then fit a line through data using [simple linear regression](https://en.wikipedia.org/wiki/Simple_linear_regression).
 
-We end with a warning about what such a line can and cannot tell us.
 
 We use the following imports:
 
@@ -80,22 +79,29 @@ $$
 p(x,y) = \mathbb P\{X = x, Y = y\}
 $$
 
-As with a single variable, the values of $p$ are nonnegative and sum to one, now over both variables.
+The values of $p$ are nonnegative and sum to one (over both variables):
 
-Let's build an example from the house price data.
+$$
+    \sum_{y \in S_Y} \sum_{x \in S_X} p(x,y) = 1.
+$$
 
-Let $X = 1$ if a house's floor area is above the sample mean and $X=0$ otherwise, and define $Y$ the same way for price.
+Let's build an example discrete distribution from the house price data.
 
-In the code below, `area > area.mean()` gives `True` or `False` for each house, and `astype(int)` converts these to 1 and 0.
+The houses were sold in Ames, Iowa, between 2006 and 2010, when 200,000 dollars bought a good deal of house.
+
+We call a house *expensive* if it sold for more than 200,000 dollars and *cheap* otherwise, and *big* if its floor area exceeds 1,500 square feet (about 140 square meters) and *small* otherwise.
+
+Let $X$ be the size of a house, taking values in $S_X = \{\text{small}, \text{big}\}$, and let $Y$ be its cost, taking values in $S_Y = \{\text{cheap}, \text{expensive}\}$.
+
+In the code below, `np.where(area > 1500, 'big', 'small')` gives `'big'` for each house with area above 1,500 square feet and `'small'` for the rest.
 
 The pandas function `crosstab` then counts the houses with each combination of $X$ and $Y$, and `normalize=True` turns the counts into fractions.
 
 ```{code-cell} ipython3
-X = (area > area.mean()).astype(int)
-Y = (price > price.mean()).astype(int)
-joint = pd.crosstab(X, Y, normalize=True)
-joint.index.name = 'x (area above mean)'
-joint.columns.name = 'y (price above mean)'
+X = np.where(area > 1500, 'big', 'small')
+Y = np.where(price > 200_000, 'expensive', 'cheap')
+joint = pd.crosstab(X, Y, rownames=[None], colnames=[None], normalize=True)
+joint = joint.loc[['small', 'big']]     # list small houses first
 joint
 ```
 
@@ -111,16 +117,29 @@ and symmetrically for $p_Y$.
 
 We call $p_X$ and $p_Y$ the [marginal distributions](https://en.wikipedia.org/wiki/Marginal_distribution) of $X$ and $Y$.
 
-In our table, the marginals are the row and column sums:
+In our table, the marginals are the row and column sums, which we plot side by side.
 
 ```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Marginal distributions of size and cost
+    name: fig:bivariate-marginals
+---
 p_X, p_Y = joint.sum(axis=1), joint.sum(axis=0)
-p_X, p_Y
+
+fig, axes = plt.subplots(1, 2, sharey=True, figsize=(8, 3.5))
+axes[0].bar(p_X.index, p_X)
+axes[0].set_title('$p_X$')
+axes[0].set_ylabel('probability')
+axes[1].bar(p_Y.index, p_Y)
+axes[1].set_title('$p_Y$')
+plt.show()
 ```
 
 Notice that the marginals alone do not tell us the whole story.
 
-Knowing the fraction of houses with above-mean area and the fraction with above-mean price, separately, says nothing about whether the *same* houses tend to have both.
+Knowing the fraction of houses that are big and the fraction that are expensive, separately, says nothing about whether the *same* houses tend to be both.
 
 For that we need the joint distribution.
 
@@ -170,15 +189,15 @@ We have already relied on this idea, informally when we discussed {ref}`the role
 
 For example, $X$ and $Y$ in our house table are not independent.
 
-To see this, consider the houses with below-mean floor area and below-mean price, which is the case $x = 0$ and $y = 0$.
+To see this, consider the houses that are small and cheap.
 
-Here is $p(0, 0)$, followed by the product of the marginals $p_X(0) \, p_Y(0)$.
+Here is $p(\text{small}, \text{cheap})$, followed by the product of the marginals $p_X(\text{small}) \, p_Y(\text{cheap})$.
 
 ```{code-cell} ipython3
-joint.loc[0, 0], p_X[0] * p_Y[0]
+joint.loc['small', 'cheap'], p_X['small'] * p_Y['cheap']
 ```
 
-About 48% of houses are in this case, while independence would require about 34%.
+About 52% of houses are small and cheap, while independence would require about 39%.
 
 So $X$ and $Y$ are not independent, as we would expect, since larger houses tend to be more expensive.
 
@@ -485,15 +504,15 @@ def plot_fit(ax, α, β, label):
     "Plot the sales data, the line and the residuals."
     ax.scatter(x, y)
     x_vals = np.array([x.min(), x.max()])
-    ax.plot(x_vals, α + β * x_vals, 'g', lw=2, label=label)
-    ax.vlines(x, α + β * x, y, color='r', lw=1)
+    ax.plot(x_vals, α + β * x_vals, color='k', lw=2, label=label)
+    ax.vlines(x, α + β * x, y, color='C3', lw=1)
     ax.set_xlabel('temperature (Celsius)')
     ax.set_ylabel('sales (US$)')
     ax.legend()
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 plot_fit(axes[0], 5, 10, r'$\alpha=5, \beta=10$')
-plot_fit(axes[1], 5, 65, r'$\alpha=5, \beta=65$')
+plot_fit(axes[1], 5, 50, r'$\alpha=5, \beta=50$')
 plt.show()
 ```
 
@@ -559,22 +578,38 @@ Dividing the numerator and denominator by $n$ shows that $\hat \beta = r s_x s_y
 
 So the slope is the sample correlation $r$, rescaled by the units of the two variables.
 
+Here is a function that computes $\hat \alpha$ and $\hat \beta$ from these formulas.
+
 ```{code-cell} ipython3
-r = sample_corr(x, y)
-β_hat = r * y.std(ddof=0) / x.std(ddof=0)
-α_hat = y.mean() - β_hat * x.mean()
+def ols(x, y):
+    "The OLS intercept and slope for a regression of y on x."
+    β_hat = sample_corr(x, y) * y.std(ddof=0) / x.std(ddof=0)
+    α_hat = y.mean() - β_hat * x.mean()
+    return α_hat, β_hat
+
+α_hat, β_hat = ols(x, y)
 α_hat, β_hat
 ```
 
-NumPy's `np.polyfit(x, y, 1)` gives the same answer.
-
-It fits a polynomial of degree 1, which is a straight line, to the points $(x_i, y_i)$, and returns the slope first and then the intercept.
+Here is the OLS line, drawn in the same way as our two guesses.
 
 ```{code-cell} ipython3
-np.polyfit(x, y, 1)
+---
+mystnb:
+  figure:
+    caption: The OLS line
+    name: fig:ols-fit
+---
+fig, ax = plt.subplots(figsize=(5, 4))
+plot_fit(ax, α_hat, β_hat, rf'$\hat \alpha = {α_hat:.0f}, \hat \beta = {β_hat:.0f}$')
+plt.show()
 ```
 
-Let's check this visually, by computing the sum of squared residuals $C(\alpha, \beta)$ on a grid of values and drawing its contour lines.
+Compared with our second guess, the OLS line is steeper and tracks the hot days more closely.
+
+Its sum of squared residuals is about 386,000, against about 1.3 million for the second guess.
+
+Let's also check visually that $(\hat \alpha, \hat \beta)$ minimizes $C$, by computing the sum of squared residuals $C(\alpha, \beta)$ on a grid of values and drawing its contour lines.
 
 ```{code-cell} ipython3
 ---
@@ -635,12 +670,12 @@ mystnb:
     name: fig:log-ames-ols
 ---
 log_area, log_price = np.log(area), np.log(price)
-slope, intercept = np.polyfit(log_area, log_price, 1)
+intercept, slope = ols(log_area, log_price)
 x_vals = np.array([log_area.min(), log_area.max()])
 
 fig, ax = plt.subplots()
 ax.scatter(log_area, log_price, alpha=0.2, s=8)
-ax.plot(x_vals, intercept + slope * x_vals, 'k--', lw=2, label='OLS line')
+ax.plot(x_vals, intercept + slope * x_vals, color='k', lw=2, label='OLS line')
 ax.set_xlabel('log(living area)')
 ax.set_ylabel('log(sale price)')
 ax.legend()
@@ -703,15 +738,15 @@ def lad(p):
 
 result = minimize(lad, x0=[0, 50], method='Nelder-Mead')
 α_lad, β_lad = result.x
-β_ols, α_ols = np.polyfit(x_new, y_new, 1)
+α_ols, β_ols = ols(x_new, y_new)
 
 x_vals = np.array([x_new.min(), x_new.max()])
 
 fig, ax = plt.subplots()
 ax.scatter(x_new, y_new)
-ax.scatter(30, 100, color='r', label='outlier')
-ax.plot(x_vals, α_ols + β_ols * x_vals, lw=2, label='OLS')
-ax.plot(x_vals, α_lad + β_lad * x_vals, lw=2, label='LAD')
+ax.scatter(30, 100, color='C3', label='outlier')
+ax.plot(x_vals, α_ols + β_ols * x_vals, color='k', lw=2, label='OLS')
+ax.plot(x_vals, α_lad + β_lad * x_vals, 'k--', lw=2, label='LAD')
 ax.set_xlabel('temperature (Celsius)')
 ax.set_ylabel('sales (US$)')
 ax.legend()
@@ -756,8 +791,7 @@ mystnb:
     caption: Life expectancy against GDP per capita, 2018
     name: fig:preston-curve
 ---
-slope, intercept = np.polyfit(gdp_life['log_gdppc'],
-                              gdp_life['life_expectancy'], 1)
+intercept, slope = ols(gdp_life['log_gdppc'], gdp_life['life_expectancy'])
 x_vals = np.array([gdp_life['log_gdppc'].min(), gdp_life['log_gdppc'].max()])
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
@@ -767,7 +801,7 @@ axes[0].set_xlabel('GDP per capita')
 axes[0].set_ylabel('life expectancy (years)')
 axes[1].scatter(gdp_life['log_gdppc'], gdp_life['life_expectancy'],
                 s=12, alpha=0.6)
-axes[1].plot(x_vals, intercept + slope * x_vals, 'k--', lw=2)
+axes[1].plot(x_vals, intercept + slope * x_vals, color='k', lw=2)
 axes[1].set_xlabel('log10 of GDP per capita')
 plt.show()
 ```
@@ -845,7 +879,7 @@ no_dc = states[states['code'] != 'DC']
 
 r_all = sample_corr(states['trump_share'], states['life_expectancy'])
 r_no_dc = sample_corr(no_dc['trump_share'], no_dc['life_expectancy'])
-slope, intercept = np.polyfit(no_dc['trump_share'], no_dc['life_expectancy'], 1)
+intercept, slope = ols(no_dc['trump_share'], no_dc['life_expectancy'])
 
 r_all, r_no_dc, slope
 ```
@@ -861,29 +895,22 @@ x_vals = np.array([no_dc['trump_share'].min(), no_dc['trump_share'].max()])
 
 fig, ax = plt.subplots()
 ax.scatter(no_dc['trump_share'], no_dc['life_expectancy'], alpha=0.7)
-ax.plot(x_vals, intercept + slope * x_vals, 'k--', lw=2)
+ax.plot(x_vals, intercept + slope * x_vals, color='k', lw=2)
 ax.set_xlabel('Trump share of the 2024 vote (%)')
 ax.set_ylabel('life expectancy in 2021 (years)')
 plt.show()
 ```
 
-The correlation is about $-0.53$ with DC and $-0.66$ without it, so this one choice about the data matters, and any report should state it.
 
 Without DC, states with a vote share 10 percentage points higher have life expectancy about 1.6 years lower, on average.
 
 What can we conclude from this?
 
-Not that voting one way or the other affects how long people live, since these data cannot tell us that.
+Surely voting one way or the other does not affect how long people live.
 
-Many factors differ across states and are related to both variables, including income, education, age, smoking, health insurance and region.
+Perhaps less educated people voted for Trump, and lower education is correlated with worse health outcomes?
 
-The year 2021 also falls in the pandemic, whose effects differed across states.
-
-Moreover, each point is a whole state, so the figure says nothing directly about individuals, and in particular it does not show that any individual's vote is related to their lifespan.
-
-Drawing conclusions about individuals from group data like this is called the [ecological fallacy](https://en.wikipedia.org/wiki/Ecological_fallacy).
-
-Learning about causes takes more than a strong correlation: it takes a research design, such as a [randomized controlled trial](https://en.wikipedia.org/wiki/Randomized_controlled_trial), that rules out explanations like these.
+Learning about causes takes more than correlation: it takes a research design, such as a [randomized controlled trial](https://en.wikipedia.org/wiki/Randomized_controlled_trial). 
 
 As discussed in {doc}`overview`, some policy questions need only a good prediction, while others need causal evidence of this kind {cite}`kleinberg2015prediction`.
 
@@ -900,6 +927,8 @@ slope, intercept = np.polyfit(gdp_life['life_expectancy'],
                               gdp_life['log_gdppc'], 1)
 print(slope)
 ```
+
+Here `np.polyfit(x, y, 1)` is NumPy's routine for fitting a polynomial of degree 1, which is a straight line, to the points $(x_i, y_i)$, and it returns the slope first and then the intercept.
 
 It then reports that a tenfold rise in GDP per capita goes with about 0.056 more years of life expectancy.
 

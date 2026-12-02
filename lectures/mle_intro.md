@@ -23,16 +23,19 @@ In this lecture we study a second approach, called [maximum likelihood estimatio
 The idea is to choose the parameter values under which the data we actually observed are most probable.
 
 ```{note}
-Regarding the history of the idea, [Carl Friedrich Gauss](https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss) used a version of it in 1809, and [Ronald Fisher](https://en.wikipedia.org/wiki/Ronald_Fisher) developed it systematically between 1912 and 1922 {cite}`fisher1922mathematical`.
+Regarding the history of the idea, [Carl Friedrich Gauss](https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss) used a version of maximum likelihood in 1809. 
+
+[Ronald Fisher](https://en.wikipedia.org/wiki/Ronald_Fisher) developed it systematically between 1912 and 1922 {cite}`fisher1922mathematical`.
 
 See {cite:t}`aldrich1997fisher` and {cite:t}`stigler2007epic` for more details.
 ```
 
 In this lecture we
 
-* define the likelihood function and maximize it, using calculus when a formula for the maximizer exists and numerical methods when it does not,
-* see why we work with the logarithm of the likelihood,
-* compare maximum likelihood with the method of moments for the Pareto distribution, whose heavy tail causes trouble for the method of moments, and
+* define the likelihood function and maximize it to produce maximum likelihood estimates,
+* discuss the logarithm of the likelihood, which is often easier to work with,
+* compare maximum likelihood with the method of moments for the Pareto
+      distribution, whose heavy tail causes trouble for the method of moments, and
 * check by simulation that maximum likelihood estimates approach the true value as the sample grows.
 
 Mathematical derivations are placed in dropdown boxes, which you can open if you want the details.
@@ -51,7 +54,7 @@ np.set_printoptions(legacy='1.25')   # print scalars as plain numbers
 
 ## The likelihood function
 
-We start with an example that we meet again in {doc}`bayes_intro`.
+We start with a micro-loan example that we meet again in {doc}`bayes_intro`.
 
 ### The model
 
@@ -59,13 +62,14 @@ A lender makes a series of small loans, each of which is either repaid or not.
 
 We write $Y_i = 1$ if loan $i$ defaults and $Y_i = 0$ if it is repaid.
 
-We assume that the outcomes are [independent and identically distributed](https://en.wikipedia.org/wiki/Independent_and_identically_distributed_random_variables) (IID) draws from the {doc}`Bernoulli distribution <prob_dist>` with
+We assume that the outcomes are [independent and identically distributed](https://en.wikipedia.org/wiki/Independent_and_identically_distributed_random_variables) (IID), with
 
 $$
 \mathbb{P}\{Y_i = 1\} = \theta
 \quad \text{and} \quad
 \mathbb{P}\{Y_i = 0\} = 1 - \theta
 $$
+
 
 The default probability $\theta$ is unknown, and our job is to estimate it from the observed outcomes $y_1, \ldots, y_n$.
 
@@ -78,9 +82,12 @@ $$
 
 (To check this, set $y = 1$ and then $y = 0$.)
 
+This binary distribution is called the {doc}`Bernoulli distribution <prob_dist>`.
+
 ### The likelihood
 
-Since the outcomes are independent, the probability of observing the whole sample $y_1, \ldots, y_n$ is the product of the individual probabilities:
+Since the outcomes are independent, the probability of observing the whole
+sample $y_1, \ldots, y_n$ is the product of the individual probabilities:
 
 $$
 L(\theta) = \prod_{i=1}^n \theta^{y_i} (1 - \theta)^{1 - y_i}
@@ -210,11 +217,7 @@ Notice also the vertical scales: the likelihood shrinks rapidly as $n$ grows, si
 (mle_log_likelihood)=
 ## The log likelihood
 
-In this section we introduce the logarithm of the likelihood, which makes the likelihood much easier to maximize with calculus.
-
-We will see in the {ref}`next section <mle_numerical>` that it is also essential for computation.
-
-The log likelihood is
+We often work with the *log likelihood*, which is the logarithm of the likelihood: 
 
 $$
 \ell(\theta) = \ln L(\theta)
@@ -222,7 +225,7 @@ $$
 
 Since the logarithm is strictly increasing, $L$ and $\ell$ have the same maximizer, so we can maximize $\ell$ instead of $L$.
 
-The advantage is that the logarithm turns products into sums.
+This is helpful because the log likelihood is often simpler and easier to maximize (partly because the logarithm turns products into sums).
 
 In general, if $x_1, \ldots, x_n$ are IID draws from a distribution with density or probability mass function $f(x; \theta)$, then
 
@@ -352,7 +355,7 @@ Here are the values.
 μ_hat, σ_hat
 ```
 
-The formula {eq}`eq:normal_loglik` returns in {doc}`bivariate_dist`, where it connects maximum likelihood to regression.
+We will see the formula in {eq}`eq:normal_loglik` again in {doc}`bivariate_dist`, where it connects maximum likelihood to regression.
 
 (mle_numerical)=
 ## Numerical maximization
@@ -374,18 +377,19 @@ houses = pd.read_csv(url)
 price = houses['price'].to_numpy() / 1_000    # price in thousands of dollars
 ```
 
-SciPy describes the gamma distribution by a shape $a$ and a scale $s$, which correspond to $\alpha$ and $1 / \beta$ in our notation from {doc}`prob_dist`.
-
 ### Why the log likelihood is essential
 
 For this data set the log likelihood is not just convenient but essential.
 
 The likelihood is a product of 2,930 densities, one for each house, and this product is too small for a computer to represent.
 
-Here is the likelihood at $a = 6$ and $s = 30$, which is close to the best fit.
+Here is the likelihood at $\alpha = 6$ and $\beta = 1/30$, which is close to the best fit.
+
+As in {doc}`prob_dist`, we pass SciPy the scale $1/\beta$ rather than the rate $\beta$.
 
 ```{code-cell} ipython3
-u = scipy.stats.gamma(6, scale=30)
+α, β = 6, 1/30
+u = scipy.stats.gamma(α, scale=1/β)
 np.prod(u.pdf(price))
 ```
 
@@ -407,20 +411,20 @@ Both parameters must be positive, so we search over their logarithms, which can 
 
 ```{code-cell} ipython3
 def gamma_neg_log_likelihood(params, x):
-    a, s = np.exp(params)
-    return -np.sum(scipy.stats.gamma.logpdf(x, a, scale=s))
+    α, β = np.exp(params)
+    return -np.sum(scipy.stats.gamma.logpdf(x, α, scale=1/β))
 ```
 
 The routine needs a starting point, and the method of moments estimates from {prf:ref}`obs_mom_gamma` are a natural choice.
 
 ```{code-cell} ipython3
 m, v = price.mean(), price.var()
-a_mom, s_mom = m**2 / v, v / m
+α_mom, β_mom = m**2 / v, m / v
 
-result = minimize(gamma_neg_log_likelihood, x0=np.log([a_mom, s_mom]),
+result = minimize(gamma_neg_log_likelihood, x0=np.log([α_mom, β_mom]),
                   args=(price,))
-a_mle, s_mle = np.exp(result.x)
-a_mle, s_mle
+α_mle, β_mle = np.exp(result.x)
+α_mle, β_mle
 ```
 
 SciPy's distributions also have a `fit` method that does the same computation, which we can use as a check.
@@ -430,8 +434,8 @@ By default, `fit` also estimates a third parameter, called the location, which s
 Setting `floc=0` fixes the location at zero, so that the distribution starts at zero, as in {doc}`prob_dist`.
 
 ```{code-cell} ipython3
-a_fit, _, s_fit = scipy.stats.gamma.fit(price, floc=0)
-a_fit, s_fit
+α_fit, _, scale_fit = scipy.stats.gamma.fit(price, floc=0)
+α_fit, 1 / scale_fit
 ```
 
 The answers agree.
@@ -445,8 +449,8 @@ mystnb:
     caption: Gamma densities fitted to house prices
     name: fig:mle-gamma-prices
 ---
-u_mom = scipy.stats.gamma(a_mom, scale=s_mom)
-u_mle = scipy.stats.gamma(a_mle, scale=s_mle)
+u_mom = scipy.stats.gamma(α_mom, scale=1/β_mom)
+u_mle = scipy.stats.gamma(α_mle, scale=1/β_mle)
 
 x_grid = np.linspace(0, price.max(), 400)
 fig, ax = plt.subplots()

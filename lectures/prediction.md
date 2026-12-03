@@ -19,7 +19,7 @@ Much of data science is about prediction:
 * whether a borrower will default
 * how many patients a hospital will admit next winter
 
-In this lecture we study some ideas that lie behind all prediction from data.
+In this lecture we study some techniques for prediction and some ideas that lie behind prediction from data.
 
 We use the following imports.
 
@@ -30,7 +30,7 @@ import pandas as pd
 ```
 
 
-## Good and bad predictions
+## Evaluating predictions
 
 Before we start, let's think about evaluating predictions.
 
@@ -42,36 +42,54 @@ what we hope to predict.
 ```{prf:example} 
 :label: pred_def
 
-For example, suppose we are trying to predict whether borrowers will default.
+Suppose we are trying to predict whether borrowers will default.
 
-Whether or note they default depends on their income and assets, represented by $x = (x_1, x_2)$.
+Whether or not they default depends on their income, represented by $x$.
 
-The aim is to observe this information and then make a prediction.
+We have in hand observations from $n$ past borrowers, numbered $i = 1, \ldots, n$.
+
+We record each of these observations as a pair $(x_i, y_i)$, where 
+
+* $x_i$ is the income of the $i$-th borrower
+* $y_i$ is the outcome: $y_i=1$ means that they defaulted and $y_i=0$ means that they did not
+
+The aim is to observe the income of a new individual and then make a prediction as to whether or not they will default.
 
 In this situation, a prediction rule might be a function $f$, where, for each $x$,
 the prediction $f(x)$ is either one or zero (default or no default).
 
+Typically, the prediction rule $f$ will depend on 
+
+1. the data $\{(x_i,y_i)\}_{i=1}^n$, 
+2. some assumptions about a likely shape for $f$ (linear, log-linear, etc.), and
+3. some parameters (e.g., the slope and intercept of $f$ when $f$ is linear)
+
 ```
 
-Typically, to construct a preduction rule $f$, we look at past outcomes.
+In the example above, the data $\{(x_i,y_i)\}_{i=1}^n$ are called the 
+[training data](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets).
 
-In this setting, those past outcomes (the data on borrowers who did or did not default) are called the **training data**.
+In general, a prediction rule should be judged by how well it predicts *new
+observations*, rather than how well it performs on the training data.
 
-In general, a prediction rule should be judged by how well it predicts *new*
-observations, rather than how well it performs on the training data.
+In other words, we do not really care that $f(x_i) \approx y_i$ for each $i$.
 
-Put differently, we care about *out-of-sample preformance* rather than *in-sample preformance*.
+Instead, we care that $f(x) \approx y$ for new borrowers.
+
+Put differently, we care about *out-of-sample performance* rather than *in-sample performance*.
+
 
 ### Metrics
 
-Ideally, we would like to compute the expected error of the rule on new observations. 
+We would like to compute out-of-sample performance.
 
-unfortunately, we cannot compute it, since we do not know the distribution that
-generates the data.
+Unfortunately, we cannot compute it, since we do not know the distribution that generates the data.
 
 (If we did, we wouldn't need to build a prediction model!)
 
 One thing we can compute is the average error on the training data, which is the data we used to construct the rule.
+
+* In the example above, we could compute the fraction of times that $f(x_i)$ correctly predicts $y_i$
 
 This only measures in-sample performance.
 
@@ -79,7 +97,7 @@ Often, the gap between these two errors depends on the complexity of the rules w
 
 A very flexible rule can fit the existing sample well, and so have small in-sample error.
 
-Nonetheless, complex rules often predicts new observations poorly --- as we shall see later in the lecture.
+Nonetheless, complex rules often predict new observations poorly --- as we shall see later in the lecture.
 
 
 ### Assumptions
@@ -214,20 +232,10 @@ What we are doing is also called [polynomial regression](https://en.wikipedia.or
 
 More generally, using powers up to $x_i^d$ gives a polynomial regression of degree $d$, which `np.polyfit(x, y, d)` fits.
 
-Before fitting, we measure the year in decades since 1970.
+We normalize the year as follows:
 
 ```{code-cell} ipython3
-x = (year - 1970) / 10    # decades since 1970
-```
-
-```{admonition} Details: why measure time in decades since 1970?
-:class: dropdown
-
-With this choice, the intercept $\alpha$ is the predicted log price of a house built in 1970, rather than one built in the year 0.
-
-It also avoids numerical problems: $2010^{10}$ is about $10^{33}$, and with raw years `polyfit` issues a warning and returns a worse fit at degree 10.
-
-Code written by AI tools often uses raw years, so this is worth checking.
+x = (year - 1970) / 10    # e.g., 1992 is measured as 2.2 decades since 1970
 ```
 
 Now we fit polynomials of degrees 1 and 2, and plot them with the decade averages.
@@ -258,16 +266,15 @@ ax.legend()
 plt.show()
 ```
 
-The quadratic follows the decade averages much more closely than the line does.
+The quadratic curve appears to be a better fit than the line.
 
-It rises again for the oldest houses, and so do the decade averages, but only 26 houses were built before 1900, so we should not put much weight on this rise.
+It is high for the oldest houses, in line with the decade averages.
 
-At that end, the shape of the curve comes mostly from the functional form we chose, rather than from the data.
 
 
 ## Prediction error and overfitting
 
-So far we have judged curves by eye.
+So far we have judged the fit of curves by eye.
 
 In more complex settings, we need more thought and a systematic approach.
 
@@ -314,7 +321,7 @@ ax.set_ylabel('daily mean temperature (°C)')
 plt.show()
 ```
 
-The seasonal cycle is clear, with the coldest days in mid-January and the warmest in early August.
+The seasonal cycle is clear, with the coldest days in late January and the warmest in early August.
 
 The cycle is not symmetric: temperatures take about 200 days to rise from their low to their peak, and about 165 days to fall back.
 
@@ -325,9 +332,9 @@ months of sales, or a rare disease only a few dozen patients.
 
 To see what happens when data are scarce, we *pretend that it is the end of 2010*, and that we have recorded the temperature only on every second Monday of that year, which gives 26 days.
 
-These 26 days will form the [training data](https://en.wikipedia.org/wiki/Training,_validation,_and_test_data_sets), which are used to fit each curve.
+*These 26 days will form the training data*, which are used to fit each curve.
 
-All the days from 2011 to 2024 will form the test data, which are used only to measure the errors of each curve.
+*All the days from 2011 to 2024 will form the test data,* which are used only to measure the errors of each curve.
 
 So the test days really are future observations: we ask how well a curve fitted at the end of 2010 would have predicted the temperatures of the next 14 years.
 
@@ -400,15 +407,20 @@ ax.legend()
 plt.show()
 ```
 
-The quadratic is too rigid.
+Both of these curves look reasonable but neither looks perfect.
 
-It is symmetric about its peak, so it cannot follow the slow rise and fast fall of the seasonal cycle, and it is far too low in early January and at the summer peak.
+The quadratic is a bit too rigid.
 
-The cubic is not symmetric, so it can rise slowly and fall quickly, as the data do, and it is much closer to the data over most of the year.
+It is symmetric about its peak, so it cannot follow the slow rise and fast fall of the seasonal cycle. 
 
-But it is still too low at the summer peak, it misses the flat bottom of the cycle in January, and it plunges after the last training day, 20 December.
+It is also too low in early January and at the summer peak.
 
-To capture these features, we need more flexibility.
+The cubic is not symmetric, so it can rise slowly and fall quickly, as the data
+do. 
+
+But it is still too low at the summer peak and it drops too low after the last training day, 20 December.
+
+To improve our fit, we can try to add more flexibility.
 
 The next figure shows polynomials of degrees 4 to 15, one in each panel, so that we can watch them become more complex.
 
@@ -439,23 +451,23 @@ plt.show()
 
 The degree 4 polynomial follows the seasonal pattern well, apart from being a little low at the summer peak.
 
-Degrees 4 to 8 look much alike, and differ mostly near the ends of the year.
+Degrees 4 to 9 look much alike, and differ mostly near the ends of the year.
 
-From degree 9 on, the curves bend towards individual training points, and their ends swing away from the data, since nothing pins them down before the first training day or after the last one.
-
-At degrees 11 and 14, the curve shoots upward in the last days of December, and at degrees 12, 13 and 15 it plunges.
+From degree 10 on, the curves give some bad predictions, especially where there
+are no nearby points --- such as at the ends.
 
 ### Measuring performance 
 
-To compare the curves more precisely, we measure each prediction error by its square and average the squared errors, over the training days for the in-sample fit and over the test days for the out-of-sample fit.
+To compare the curves more precisely, we measure the prediction error of each curve over the training days for the in-sample
+fit, and over the test days for the out-of-sample fit.
 
-We report the square root of each, which is called the [root mean squared error](https://en.wikipedia.org/wiki/Root_mean_square_deviation) (RMSE)
+We use a standard measure: the [root mean squared error](https://en.wikipedia.org/wiki/Root_mean_square_deviation) (RMSE)
 
 $$
 \text{RMSE} = \left( \frac{1}{n} \sum_{i=1}^n (y_i - \hat y_i)^2 \right)^{1/2}
 $$
 
-which is in degrees and measures the typical size of a prediction error.
+This measures the typical size of a prediction error.
 
 ```{code-cell} ipython3
 def rmse(coefs, x, y):
@@ -501,13 +513,17 @@ The test RMSE, which measures the out-of-sample fit, falls until degree 4 and th
 
 Fitting the training data more closely beyond degree 4 makes predictions worse, and this is called [overfitting](https://en.wikipedia.org/wiki/Overfitting).
 
+
+
 ### Bias and variance
 
-Why does the test error first fall and then rise?
+The ideas discussed above are sometimes framed in terms of a *bias-variance
+tradeoff*.
 
-To see, we repeat the fit for each year from 2010 to 2024, using every second Monday of that year, and plot the 15 fitted curves.
+To illustrate this tradeoff, let's repeat the fit for each year from 2010 to
+2024, using every second Monday of that year, and plot the 15 fitted curves.
 
-We cannot observe the true seasonal pattern, so we use the average temperature for each day of the year over all 15 years as a stand-in, shown as a black line.
+For reference, we add the average temperature for each day of the year over all 15 years, shown as a black line.
 
 ```{code-cell} ipython3
 ---
@@ -534,11 +550,16 @@ plt.show()
 
 The quadratics are similar to one another, but they all miss the seasonal pattern in the same way, which is called [bias](https://en.wikipedia.org/wiki/Bias_of_an_estimator).
 
-The degree 10 curves are centered close to the seasonal pattern for most of the year, but they differ much more from one year to the next, especially near the ends of the year, which is called variance.
+The degree 10 curves are centered close to the seasonal pattern for most of the
+year, but they differ much more from one year to the next, especially near the
+ends of the year, which is called variance.
 
-So the more complex curves have less bias and more variance.
+This fits a general pattern:
 
-The test error is lowest at a degree that balances the two, which here is around 4, and this is known as the [bias-variance tradeoff](https://en.wikipedia.org/wiki/Bias%E2%80%93variance_tradeoff).
+* More complex curves have less bias and more variance.
+* Simpler curves have more bias and less variance.
+
+The test error is lowest at a degree that balances the two, which here is around 4. 
 
 (pred:bias-variance)=
 ```{admonition} Details: the bias-variance decomposition
@@ -595,7 +616,7 @@ Now degrees 8 and 12 predict new days about as well as degree 4, since 52 days p
 
 ### Assumptions again
 
-In both of our examples, the fitted curves were least reliable where data were thin: the oldest houses in Ames, and the ends of the year in Tokyo.
+In the Tokyo example, the fitted curves were least reliable where data were thin, at the ends of the year.
 
 For the temperatures, we know something that a polynomial does not: the temperature on 31 December is close to the temperature on 1 January, since the seasonal cycle repeats.
 
@@ -603,21 +624,21 @@ A polynomial's two ends are free to move apart, and with few data nearby, they o
 
 A better assumption would be that the curve is periodic, or simply that it is smooth.
 
-```{note}
-A section on smoothing, which builds on these assumptions, is under construction.
-```
+The exercises below explore both ideas.
 
 ## Cross-validation
 
-In the Tokyo example, the test RMSE told us that degree 4 predicts best, but we found this by looking at the data from 2011 to 2024.
+We need to discuss an important gap in the analysis above.
 
-At the end of 2010 we would not have these data, so we could not choose the degree this way.
+In the Tokyo example, the test RMSE told us that degree 4 predicts best.
 
-Moreover, choosing the degree is itself a form of fitting, so if we choose it with the test data, the test error no longer measures out-of-sample fit.
+However, we would not know this in 2010 because the test RMSE uses the data from 2011 to 2024.
+
+Hence, we could not choose the degree this way.
 
 We need a way to choose the degree using only the 26 training days.
 
-The standard approach is [cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)), which repeats the split between training and test data inside the training data.
+The standard approach is [cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)).
 
 Its simplest form, called leave-one-out cross-validation, works as follows, for each degree:
 
@@ -625,7 +646,7 @@ Its simplest form, called leave-one-out cross-validation, works as follows, for 
 2. Repeat for each of the 26 days in turn.
 3. Compute the RMSE of the 26 recorded errors.
 
-Each recorded error is out-of-sample, since the removed day played no part in the fit, so the result estimates the test RMSE.
+Importantly, each recorded error is out-of-sample, since the removed day played no part in the fit. 
 
 We then choose the degree with the smallest cross-validation RMSE.
 
@@ -671,23 +692,16 @@ ax.legend(loc='upper center')
 plt.show()
 ```
 
-Cross-validation chooses degree 5.
+Cross-validation chooses degree 5, which is close to the minimizing degree ($d=4$) for the real test data (2011--2024).
 
-Its test RMSE is 2.78 degrees, close to the 2.65 of degree 4, the best possible choice, and we found it without using any data from after 2010.
-
-Near its minimum, the cross-validation RMSE is also a good estimate of the test RMSE: 2.87 against 2.78 at degree 5.
+More generally, the cross-validation RMSE is also a good estimate of the test RMSE near its minimum.
 
 Beyond degree 8 it rises much faster than the test RMSE.
 
-The reason is that removing the first or last training day forces the curve to predict beyond the range of the remaining days, which is where high-degree polynomials swing the most.
-
-At degree 10, these two days account for most of the cross-validation error.
-
-The test data are now used only once, to check the final choice, so the test error still measures out-of-sample fit.
-
 Leave-one-out is a special case of [k-fold cross-validation](https://en.wikipedia.org/wiki/Cross-validation_(statistics)#k-fold_cross-validation), which splits the training data into $k$ groups, called folds, and removes one fold at a time.
 
-Leave-one-out is the case where $k$ equals the number of observations, while $k = 5$ or $k = 10$ are common choices for larger data sets, where fitting once for each observation would be slow.
+Values such as $k = 5$ or $k = 10$ are common choices for larger data sets, where fitting once for
+each observation would be slow.
 
 ````{admonition} Details: cross-validation in scikit-learn
 :class: dropdown
@@ -712,20 +726,12 @@ Here `make_pipeline` combines two steps, creating the powers of $x$ and fitting 
 
 This code gives the same numbers as our loop.
 
-But AI-written code often has `cv=5` in place of `cv=LeaveOneOut()`, and here there is a trap.
-
-With `cv=5`, scikit-learn splits the data into 5 consecutive blocks, without shuffling.
-
-Our training days are sorted by date, so each block is a stretch of the year, and each fit must predict a stretch of the year beyond the range of its own data.
-
-For 2010, the resulting cross-validation RMSE is between 9 and 16 degrees at every degree from 1 to 5, far above the test RMSE, and if we repeat the exercise for each later year, it chooses the quadratic in 5 of the 14 years.
-
-Shuffling the data first, with `cv=KFold(5, shuffle=True)`, avoids this problem, although with only 26 days the choice of degree then depends on the random split.
 ````
+
 
 ## Empirical and expected risk
 
-In this section we state the ideas of this lecture more precisely.
+In this section we return to theory and state some of the key ideas from the lecture more precisely.
 
 ### Loss functions
 
@@ -795,7 +801,7 @@ So the training error $\hat R(\hat f)$ is on average below the expected risk $R(
 
 The more flexible the set of candidate rules, the more likely it is that one of them fits the noise in the training data, and so the larger this gap tends to be.
 
-This is the second idea of the introduction, and the Tokyo example showed it at work: with 26 days, the gap between training and test error grew rapidly with the degree.
+We noted this at the start of the lecture, and the Tokyo example showed it at work: with 26 days, the gap between training and test error grew rapidly with the degree.
 
 In terms of the quantities we computed for Tokyo:
 
@@ -817,3 +823,223 @@ Under the squared loss, the answer is the conditional mean $f^*(x) = \mathbb E[Y
 Its expected risk is the average variance of $Y$ given $X$, the part of $Y$ that $X$ cannot predict.
 
 The expected risk of a fitted curve lies above this minimum, and the {ref}`bias-variance decomposition <pred:bias-variance>` splits the excess, averaged over samples, into squared bias and variance.
+
+## Exercises
+
+```{exercise-start}
+:label: pred_ex1
+```
+
+Up until now we have used polynomials to fit nonlinear data.
+
+A common alternative is [kernel regression](https://en.wikipedia.org/wiki/Kernel_regression).
+
+For the Ames data, it predicts the log price of a house built in year $x$ by a
+weighted average of the log prices $y_i$ of the houses in the data, giving more
+weight to houses built in years $x_i$ close to $x$.
+
+The precise formula is 
+
+$$
+\hat f(x) = \frac{\sum_{i=1}^n K((x - x_i)/h) \, y_i}{\sum_{i=1}^n K((x - x_i)/h)}
+\quad \text{where} \quad
+K(u) = \exp(-u^2/2)
+$$
+
+The bandwidth $h$, measured in years, sets how far the averaging reaches:
+a smaller $h$ puts more weight on nearby years and gives a less smooth curve.
+
+As in the Tokyo application, let's hold some of the data back.
+
+Suppose that we observe only 200 houses, chosen at random, which form the training data.
+
+The remaining 2,730 houses form the test data, which we use only at the end, to check the result.
+
+```{code-cell} ipython3
+train = houses.sample(200, random_state=4)
+test = houses.drop(train.index)
+```
+
+1. Write a function that computes $\hat f(x)$ at an array of years $x$, given the training data and $h$, and plot the fitted curve over the training data for $h = 1$, $5$ and $30$ years.
+2. How should we choose $h$, using only the training data? Make the choice, and then compute the test RMSE of the resulting curve.
+
+```{exercise-end}
+```
+
+```{solution-start} pred_ex1
+:class: dropdown
+```
+
+Here is a function for kernel regression.
+
+The array `weights` has one row for each year at which we predict and one column for each training house.
+
+```{code-cell} ipython3
+def kernel_reg(x, x_data, y_data, h):
+    "Kernel regression estimate at the points x, with bandwidth h."
+    u = (x[:, None] - x_data[None, :]) / h
+    weights = np.exp(-u**2 / 2)
+    return weights @ y_data / weights.sum(axis=1)
+
+year_train = train['year_built'].to_numpy()
+logp_train = np.log(train['price'].to_numpy())
+year_test = test['year_built'].to_numpy()
+logp_test = np.log(test['price'].to_numpy())
+
+year_grid = np.linspace(year_train.min(), year_train.max(), 200)
+
+fig, ax = plt.subplots()
+ax.scatter(year_train, logp_train, alpha=0.4, s=10)
+for h in (1, 5, 30):
+    ax.plot(year_grid, kernel_reg(year_grid, year_train, logp_train, h),
+            lw=2, label=f'$h = {h}$')
+ax.set_xlabel('year built')
+ax.set_ylabel('log of sale price')
+ax.legend()
+plt.show()
+```
+
+With $h = 1$ the curve follows the few houses built in each year and is very wiggly, while with $h = 30$ it is too flat to follow the rise in prices for recent houses.
+
+Kernel regression has no coefficients to estimate: once $h$ is fixed, the weighted averages are the estimate.
+
+So the only choice is $h$, and we can make it by cross-validation, just as we chose the degree for Tokyo.
+
+For leave-one-out cross-validation we predict each training house from the other 199, which we can do by setting each house's weight on itself to zero.
+
+```{code-cell} ipython3
+def loo_rmse(x_data, y_data, h):
+    "Leave-one-out cross-validation RMSE of kernel regression."
+    u = (x_data[:, None] - x_data[None, :]) / h
+    weights = np.exp(-u**2 / 2)
+    np.fill_diagonal(weights, 0)    # no house is used to predict itself
+    errors = y_data - weights @ y_data / weights.sum(axis=1)
+    return np.sqrt(np.mean(errors**2))
+
+bandwidths = np.arange(1, 31)
+cv_rmse_h = [loo_rmse(year_train, logp_train, h) for h in bandwidths]
+best_h = bandwidths[np.argmin(cv_rmse_h)]
+
+fig, ax = plt.subplots()
+ax.plot(bandwidths, cv_rmse_h, 'o-')
+ax.set_xlabel('bandwidth $h$ (years)')
+ax.set_ylabel('cross-validation RMSE')
+plt.show()
+
+best_h
+```
+
+Cross-validation chooses a bandwidth of 11 years.
+
+Here is the resulting curve.
+
+```{code-cell} ipython3
+fig, ax = plt.subplots()
+ax.scatter(year_train, logp_train, alpha=0.4, s=10)
+ax.plot(year_grid, kernel_reg(year_grid, year_train, logp_train, best_h),
+        lw=2, label=f'$h = {best_h}$')
+ax.set_xlabel('year built')
+ax.set_ylabel('log of sale price')
+ax.legend()
+plt.show()
+```
+
+Now, and only now, we use the test data.
+
+```{code-cell} ipython3
+def test_rmse_h(h):
+    pred = kernel_reg(year_test, year_train, logp_train, h)
+    return np.sqrt(np.mean((logp_test - pred)**2))
+
+test_rmse_h(best_h), min(test_rmse_h(h) for h in bandwidths)
+```
+
+The test RMSE of our cross-validation choice is almost the same as that of the best bandwidth for the test data.
+
+So, for this sample, cross-validation chose a bandwidth that predicts new houses about as well as any of the bandwidths we tried.
+
+```{solution-end}
+```
+
+```{exercise-start}
+:label: pred_ex2
+```
+
+The polynomials that we fitted to the Tokyo temperatures do not build in the fact that the seasonal cycle repeats each year.
+
+A curve that does is the [sine wave](https://en.wikipedia.org/wiki/Sine_wave), which we can write as
+
+$$
+T(\text{day}) = a + b \cos \left( \frac{2 \pi \, (\text{day} - c)}{365} \right)
+$$
+
+1. What do the parameters $a$, $b$ and $c$ represent?
+2. Fit this curve to the 26 training days by minimizing the sum of squared residuals, using SciPy's `minimize` function, as in {doc}`mle_intro`. Plot the fitted curve together with the training and test data, and compute its test RMSE. How does it compare with the polynomials?
+3. What feature of the seasonal cycle can this curve not capture?
+
+```{exercise-end}
+```
+
+```{solution-start} pred_ex2
+:class: dropdown
+```
+
+The cosine lies between $-1$ and $1$ and takes its largest value at zero, so
+
+* $a$ is the average temperature over the year,
+* $b$ is the amplitude, the distance from the average to the peak, and
+* $c$ is the day of the year on which the temperature peaks.
+
+Now we fit the curve.
+
+```{code-cell} ipython3
+from scipy.optimize import minimize
+
+day_train = weather.loc[train_days, 'day'].to_numpy()
+temp_train = temp.loc[train_days].to_numpy()
+
+def wave(params, day):
+    a, b, c = params
+    return a + b * np.cos(2 * np.pi * (day - c) / 365)
+
+def ssr(params):
+    return np.sum((temp_train - wave(params, day_train))**2)
+
+result = minimize(ssr, x0=[15, 10, 200])
+result.x
+```
+
+The fitted curve has an average of 16.0°C, an amplitude of 11.5°C and a peak on day 218, which is 6 August.
+
+```{code-cell} ipython3
+fig, ax = plt.subplots()
+ax.scatter(weather.loc[test_days, 'day'], temp.loc[test_days],
+           s=2, alpha=0.1, color='grey')
+ax.scatter(day_train, temp_train, s=20, color='k', zorder=3,
+           label='training days')
+ax.plot(day_grid, wave(result.x, day_grid), color='C3', lw=2,
+        label='sine wave')
+ax.set_ylim(-5, 35)
+ax.set_xlabel('day of the year')
+ax.set_ylabel('daily mean temperature (°C)')
+ax.legend()
+plt.show()
+```
+
+```{code-cell} ipython3
+day_test = weather.loc[test_days, 'day'].to_numpy()
+temp_test = temp.loc[test_days].to_numpy()
+np.sqrt(np.mean((temp_test - wave(result.x, day_test))**2))
+```
+
+The test RMSE is about 2.67 degrees, almost exactly that of the best polynomial (degree 4, at 2.65).
+
+The sine wave achieves this with three parameters rather than five, with no degree to choose, and with no problems at the ends of the year, since it is periodic by construction.
+
+A good assumption about the shape of the curve can do as much as a careful search over flexible ones.
+
+However, there is still room for improvement: the sine wave is symmetric about
+its peak, so it cannot capture the slow rise and fast fall of the seasonal cycle.
+
+```{solution-end}
+```

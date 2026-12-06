@@ -1,0 +1,201 @@
+country,code,gdp_per_capita
+Afghanistan,AFG,416.87
+Albania,ALB,11374.01
+Algeria,DZA,5752.99
+Andorra,AND,49357.44
+Angola,AGO,2720.82
+Antigua and Barbuda,ATG,23059.83
+Argentina,ARG,13969.78
+Armenia,ARM,8556.21
+Aruba,ABW,38590.57
+Australia,AUS,64609.99
+Austria,AUT,58268.88
+Azerbaijan,AZE,7294.64
+"Bahamas, The",BHS,39455.45
+Bahrain,BHR,29717.14
+Bangladesh,BGD,2593.42
+Barbados,BRB,26897.2
+Belarus,BLR,8605.61
+Belgium,BEL,56581.94
+Belize,BLZ,7681.24
+Benin,BEN,1485.38
+Bermuda,BMU,142250.43
+Bhutan,BTN,4228.05
+Bolivia,BOL,4421.17
+Bosnia and Herzegovina,BIH,9397.91
+Botswana,BWA,7649.82
+Brazil,BRA,10310.55
+Brunei Darussalam,BRN,33153.47
+Bulgaria,BGR,17596.92
+Burkina Faso,BFA,982.49
+Burundi,BDI,216.23
+Cabo Verde,CPV,5170.21
+Cambodia,KHM,2627.88
+Cameroon,CMR,1830.01
+Canada,CAN,55015.71
+Cayman Islands,CYM,104292.9
+Central African Republic,CAF,516.16
+Chad,TCD,980.67
+Chile,CHL,16658.97
+China,CHN,13293.12
+Colombia,COL,7951.09
+Comoros,COM,1857.87
+"Congo, Dem. Rep.",COD,692.89
+"Congo, Rep.",COG,2482.25
+Costa Rica,CRI,18853.28
+Cote d'Ivoire,CIV,2727.89
+Croatia,HRV,24049.94
+Curacao,CUW,22832.9
+Cyprus,CYP,38674.31
+Czechia,CZE,31827.76
+Denmark,DNK,71026.48
+Djibouti,DJI,3552.72
+Dominica,DMA,10405.28
+Dominican Republic,DOM,10875.66
+Ecuador,ECU,6826.53
+"Egypt, Arab Rep.",EGY,3338.47
+El Salvador,SLV,5503.1
+Equatorial Guinea,GNQ,7003.58
+Estonia,EST,31428.35
+Eswatini,SWZ,3909.56
+Ethiopia,ETH,1133.88
+Faroe Islands,FRO,74175.28
+Fiji,FJI,6425.74
+Finland,FIN,53155.55
+France,FRA,46103.08
+French Polynesia,PYF,22439.88
+Gabon,GAB,8230.04
+"Gambia, The",GMB,871.34
+Georgia,GEO,8967.68
+Germany,DEU,56103.73
+Ghana,GHA,2419.25
+Greece,GRC,24626.15
+Grenada,GRD,11528.92
+Guatemala,GTM,6150.89
+Guinea,GIN,1694.95
+Guinea-Bissau,GNB,998.38
+Guyana,GUY,29675.25
+Haiti,HTI,2060.36
+Honduras,HND,3415.96
+"Hong Kong SAR, China",HKG,54274.75
+Hungary,HUN,23305.45
+Iceland,ISL,85863.15
+India,IND,2591.99
+Indonesia,IDN,4925.44
+"Iran, Islamic Rep.",IRN,5190.17
+Iraq,IRQ,6073.61
+Ireland,IRL,112894.95
+Israel,ISR,54216.52
+Italy,ITA,40429.62
+Jamaica,JAM,7753.81
+Japan,JPN,33797.1
+Jordan,JOR,5073.92
+Kazakhstan,KAZ,14154.63
+Kenya,KEN,2133.46
+Kiribati,KIR,2550.98
+"Korea, Rep.",KOR,36238.64
+Kosovo,XKX,7026.7
+Kuwait,KWT,32855.72
+Kyrgyz Republic,KGZ,2514.81
+Lao PDR,LAO,2123.98
+Latvia,LVA,23578.97
+Lebanon,LBN,4473.27
+Lesotho,LSO,1023.04
+Liberia,LBR,851.5
+Libya,LBY,6569.16
+Liechtenstein,LIE,220167.23
+Lithuania,LTU,29603.78
+Luxembourg,LUX,137781.68
+"Macao SAR, China",MAC,72004.74
+Madagascar,MDG,550.38
+Malawi,MWI,522.37
+Malaysia,MYS,11874.43
+Maldives,MDV,13379.35
+Mali,MLI,1093.25
+Malta,MLT,44023.63
+Marshall Islands,MHL,7590.28
+Mauritania,MRT,2104.54
+Mauritius,MUS,11990.94
+Mexico,MEX,13988.04
+"Micronesia, Fed. Sts.",FSM,4251.69
+Moldova,MDA,7578.9
+Monaco,MCO,288001.57
+Mongolia,MNG,6750.63
+Montenegro,MNE,13270.18
+Morocco,MAR,4153.19
+Mozambique,MOZ,656.98
+Myanmar,MMR,1359.05
+Namibia,NAM,4501.85
+Naoero,NRU,14048.16
+Nepal,NPL,1460.28
+Netherlands,NLD,67465.32
+New Caledonia,NCL,29213.19
+New Zealand,NZL,49432.36
+Nicaragua,NIC,2847.88
+Niger,NER,729.86
+Nigeria,NGA,1084.16
+North Macedonia,MKD,9291.86
+Norway,NOR,89888.95
+Oman,OMN,20285.23
+Pakistan,PAK,1479.48
+Palau,PLW,18169.08
+Panama,PAN,19161.22
+Papua New Guinea,PNG,2912.49
+Paraguay,PRY,6456.61
+Peru,PER,8526.3
+Philippines,PHL,3985.29
+Poland,POL,25103.57
+Portugal,PRT,29328.31
+Puerto Rico (US),PRI,39353.22
+Qatar,QAT,75685.09
+Romania,ROU,20080.21
+Russian Federation,RUS,14961.9
+Rwanda,RWA,1059.94
+Samoa,WSM,5392.88
+Sao Tome and Principe,STP,3502.62
+Saudi Arabia,SAU,35527.79
+Senegal,SEN,1738.73
+Serbia,SRB,13677.78
+Seychelles,SYC,18364.53
+Sierra Leone,SLE,806.65
+Singapore,SGP,94896.56
+Sint Maarten (Dutch part),SXM,41472.59
+Slovak Republic,SVK,25992.67
+Slovenia,SVN,34301.03
+Solomon Islands,SLB,1933.56
+"Somalia, Fed. Rep.",SOM,629.54
+South Africa,ZAF,6267.19
+Spain,ESP,35326.77
+Sri Lanka,LKA,4545.36
+St. Kitts and Nevis,KNA,23960.65
+St. Lucia,LCA,14493.66
+St. Vincent and the Grenadines,VCT,11501.23
+Sudan,SDN,984.61
+Suriname,SUR,6961.79
+Sweden,SWE,57222.71
+Switzerland,CHE,107702.07
+Tajikistan,TJK,1362.03
+Tanzania,TZA,1192.61
+Thailand,THA,7386.64
+Timor-Leste,TLS,1331.97
+Togo,TGO,1266.09
+Tonga,TON,6215.39
+Trinidad and Tobago,TTO,18733.41
+Tunisia,TUN,4187.64
+Turkiye,TUR,15892.72
+Turkmenistan,TKM,5904.26
+Turks and Caicos Islands,TCA,37506.78
+Tuvalu,TUV,5883.5
+Uganda,UGA,1077.91
+Ukraine,UKR,5391.62
+United Arab Emirates,ARE,50273.51
+United Kingdom,GBR,53341.31
+United States,USA,86169.66
+Uruguay,URY,24308.5
+Uzbekistan,UZB,3337.45
+Vanuatu,VUT,3959.88
+"Venezuela, RB",VEN,4244.46
+Viet Nam,VNM,4716.66
+West Bank and Gaza,PSE,3028.25
+Zambia,ZMB,1187.11
+Zimbabwe,ZWE,2496.16

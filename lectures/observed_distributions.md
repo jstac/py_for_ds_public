@@ -380,6 +380,7 @@ Here the mean is pulled *below* the median, by deaths at young ages.
 
 In general, the mean sits on the side of the median towards which the data are skewed.
 
+(observed_distributions:weighted)=
 ### Weighted data: household wealth
 
 The gap between mean and median can be far larger for wealth, which has a very long right tail.
@@ -459,6 +460,7 @@ Histograms are not the only way to look at a data set.
 
 Here are four more, each suited to a different purpose.
 
+(observed_distributions:ecdf)=
 ### Empirical cumulative distribution functions
 
 A histogram estimates the density of the data.
@@ -1111,6 +1113,7 @@ There are many ways to do this, some of which are quite sophisticated.
 
 Here we discuss a simple but useful option: Q-Q plots.
 
+(observed_distributions:qq)=
 ### Q-Q plots
 
 A [Q-Q plot](https://en.wikipedia.org/wiki/Q-Q_plot) (short for quantile-quantile plot) compares two distributions by plotting their quantiles against each other.

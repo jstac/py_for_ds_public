@@ -682,6 +682,7 @@ ax.legend()
 plt.show()
 ```
 
+(bivariate:ols_mle)=
 ### Least squares and maximum likelihood
 
 In {doc}`mle_intro` we chose parameters by maximizing the likelihood, so it is natural to ask how least squares relates to that approach.
@@ -705,6 +706,27 @@ $$
 Only the last term depends on $\alpha$ and $\beta$, so, whatever the value of $\sigma$, maximizing $\ell$ over $\alpha$ and $\beta$ is the same as minimizing the sum of squared residuals $C(\alpha, \beta)$.
 
 So, when the errors are normal, ordinary least squares *is* maximum likelihood.
+
+The likelihood also tells us how to estimate $\sigma$, the typical size of the errors.
+
+We cannot observe the errors $\epsilon_i = y_i - \alpha - \beta x_i$, since we do not know $\alpha$ and $\beta$.
+
+But if we replace $\alpha$ and $\beta$ by their estimates, we get the residuals $e_i = y_i - \hat \alpha - \hat \beta x_i$, which we can compute.
+
+Maximizing $\ell(\hat \alpha, \hat \beta, \sigma)$ over $\sigma$ is then the problem we solved in {doc}`mle_intro`, with $e_i$ in place of $x_i - \hat \mu$, so
+
+$$
+\hat \sigma = \left( \frac{1}{n} \sum_{i=1}^n e_i^2 \right)^{1/2}
+$$
+
+This is the standard deviation of the residuals, since OLS residuals average to zero.
+
+```{code-cell} ipython3
+e = y - α_hat - β_hat * x
+e.std(ddof=0)
+```
+
+So on a typical day, sales are about 200 dollars above or below the line.
 
 ### Other criteria
 

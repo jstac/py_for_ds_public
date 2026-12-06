@@ -20,7 +20,7 @@ parts:
   numbered: true
   chapters:
   - file: prediction
-  - file: classification_forecasting
+  - file: time_series
 - caption: Inequality, Mobility and Networks
   numbered: true
   chapters:

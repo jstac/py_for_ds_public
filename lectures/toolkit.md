@@ -686,7 +686,7 @@ plt.show()
 
 The groups look sensible, but the algorithm will always return three groups when asked, whether or not three real groups exist.
 
-Deciding whether they mean anything is your job, as we discuss in {doc}`classification_forecasting`.
+Deciding whether they mean anything is your job.
 
 ## Git and GitHub
 

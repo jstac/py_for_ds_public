@@ -16,26 +16,17 @@ kernelspec:
 ```{index} single: Heavy Tails; Inequality
 ```
 
-Imagine two societies, each with one million people.
-
-* In the first, one person earns 100 million dollars a year and everyone else earns nothing.
-* In the second, everyone earns 100 dollars a year.
-
-Average income is the same in both, but life in them is completely different.
-
-So, when we study income and wealth, averages are only part of the story.
-
 In {doc}`prob_dist` and {doc}`observed_distributions` we met [heavy-tailed](https://en.wikipedia.org/wiki/Heavy-tailed_distribution) distributions, which occasionally produce values far larger than the typical one.
 
-We saw that heavy tails can make sample means unreliable, and that the normal distribution fails to describe the extreme returns on Amazon shares.
+It turns out that heavy-tailed distributions play a very important role in policy problems.
+
+For example, income, wealth, and firm size distributions tend to be very heavy tailed, and this feature of the data shapes welfare, politics, and many aspects of society.
 
 In this lecture we
 
 1. look at heavy tails in economic data, from asset returns to the sizes of firms and cities,
 2. discuss why they matter for policy, and
-3. study measures of [economic inequality](https://en.wikipedia.org/wiki/Economic_inequality) --- Lorenz curves, Gini coefficients and top shares --- and apply them to income and wealth data.
-
-The two halves are closely linked, because the income and wealth distributions are heavy-tailed, and the heaviness of the tail goes a long way toward determining how unequal they are.
+3. study measures of [economic inequality](https://en.wikipedia.org/wiki/Economic_inequality), which are related to heavy tails.
 
 We use the following imports.
 
@@ -101,7 +92,7 @@ z_sorted = z.sort_values()
 pd.concat([z_sorted.head(), z_sorted.tail()]).round(1)
 ```
 
-The largest fall, on 5 August 2024, was more than 8 standard deviations below the mean.
+Two of these moves lie more than 8 standard deviations from the mean: the rise on 14 October 2008, during the global financial crisis, and the fall on 5 August 2024.
 
 How often would a normal distribution produce a move this large?
 
@@ -115,24 +106,12 @@ p
 There are about 245 trading days in a year, so, if returns were normal, a move this large would happen on average once every
 
 ```{code-cell} ipython3
-f'{1 / (245 * p):.1e} years'
+f'{1 / (245 * p):,.0f} years'
 ```
 
 which is hundreds of times the [age of the universe](https://en.wikipedia.org/wiki/Age_of_the_universe).
 
-Yet we have seen one in twenty years of data.
-
-The comparison is just as stark for less extreme moves, as the next table shows.
-
-```{code-cell} ipython3
-table = {}
-for k in (3, 4, 5, 6):
-    table[k] = {'days observed': np.sum(np.abs(z) > k),
-                'days expected (normal)': len(z) * 2 * scipy.stats.norm.sf(k)}
-pd.DataFrame(table).T.rename_axis('more than k std devs').round(3)
-```
-
-Under the normal distribution, a move of more than 5 standard deviations should essentially never happen in a sample of this size, but the Nikkei has had many.
+Yet we have seen two in twenty years of data.
 
 So the normal distribution badly underestimates the probability of large moves, which are exactly the moves that matter for risk management.
 
@@ -208,7 +187,7 @@ def qq_plot(sample, u, ax):
     x_sorted = np.sort(sample)
     n = len(x_sorted)
     τ = (np.arange(1, n+1) - 0.5) / n
-    ax.plot(u.ppf(τ), x_sorted, '.', ms=3, alpha=0.6)
+    ax.plot(u.ppf(τ), x_sorted, '.', ms=6, alpha=0.6)
     lo, hi = u.ppf(τ[0]), u.ppf(τ[-1])
     ax.plot([lo, hi], [lo, hi], 'k--', lw=2)
     ax.set_xlabel('fitted quantiles')
@@ -232,17 +211,21 @@ plt.tight_layout()
 plt.show()
 ```
 
-The S-shape of the normal fit has gone: the t distribution accounts for the extreme returns in both tails.
+The t distribution fits better: the S-shape has gone, and most points lie close to the line.
+
+The fit is not perfect in the tails, where a few points lie off the line, but with only a handful of observations that far out we should expect some scatter.
+
+The main improvement is that the t distribution, unlike the normal, allows for returns as large as the ones we see.
 
 The estimated degrees of freedom are small, so the fitted tails are heavy.
 
 (In fact the variance of a t distribution is finite only when $\nu > 2$, and the estimate is not far above that.)
 
-## Power laws
+## Heavy tails in cross-sections
 
-Asset returns take both signs.
+The distribution we just looked at (returns on the Nikkei) has heavy tails in both directions (positive and negative).
 
-Many other economic variables, such as income, wealth, and the sizes of firms and cities, are positive, and have a long right tail.
+Many other economic variables, such as income, wealth, and the sizes of firms and cities, are nonnegative, and have a long right tail.
 
 For variables like these, one particular kind of heavy tail turns up again and again.
 
@@ -286,7 +269,6 @@ With data, we replace the probability by the fraction of observations that excee
 
 The next function computes this empirical CCDF at each data point.
 
-To keep every value positive, so that its logarithm exists, it counts the fraction of observations *at or above* each value, which makes no visible difference in a large sample.
 
 ```{code-cell} ipython3
 def empirical_ccdf(data):
@@ -380,13 +362,23 @@ The slopes lie between about $-1.1$ and $-1.5$, so the tail indices are between 
 
 These are very heavy tails, comparable to the Pareto distribution with tail index 1.5 in {doc}`observed_distributions`, whose mean is finite but whose variance is infinite.
 
-Regression on a log-log plot is a quick way to estimate a tail index, but not a very accurate one, and maximum likelihood, as in {doc}`mle_intro`, does better.
 
-We use maximum likelihood to estimate the tail of the US wealth distribution in {doc}`wealth_tax`.
+There is a large literature on power laws in economics --- see, for example,
+{cite:t}`gabaix2016power` for an introduction and {cite:t}`axtell2001zipf` for
+firm size.
 
-There is a large literature on power laws in economics --- see, for example, {cite:t}`gabaix2016power` for an introduction and {cite:t}`axtell2001zipf` for firm size.
+Pareto tails are also used to correct household surveys, which tend to miss the
+very rich --- see {cite:t}`tao2026quantifying` for an application to wealth in
+China.
 
-Pareto tails are also used to correct household surveys, which tend to miss the very rich --- see {cite:t}`tao2026quantifying` for an application to wealth in China.
+### Estimation
+
+One way to estimate $\alpha$ is to run a regression on a log-log plot, as we did just above.
+
+A better method is {doc}`maximum likelihood <mle_intro>`, which tends to be more accurate.
+
+{doc}`Later, <wealth_tax>`, we will use maximum likelihood to estimate the tail of the US wealth distribution.
+
 
 ### A light-tailed counterexample
 
@@ -463,13 +455,32 @@ This is why heavy tails matter for policy.
 
 For example, the revenue from a tax on the rich depends heavily on the upper tail of the wealth distribution, as we will see in {doc}`wealth_tax`.
 
-## Lorenz curves
 
-We now turn to measuring inequality.
 
-Our first tool, the [Lorenz curve](https://en.wikipedia.org/wiki/Lorenz_curve), shows the whole distribution of income or wealth in a single figure.
+## Inequality
 
-### Definition
+Imagine two societies, each with one million people.
+
+* In the first, one person earns 100 million dollars a year and everyone else earns nothing.
+* In the second, everyone earns 100 dollars a year.
+
+Average income is the same in both, but life in them is completely different.
+
+So, when we study income and wealth, averages are only part of the story.
+
+In this section we consider inequality in more depth.
+
+As you can probably guess, inequality is related to heavy tails, since heavy
+tails produce extreme outcomes (e.g., a small number of very rich households).
+
+### Lorenz curves
+
+How should we measure inequality?
+
+Let's start with [Lorenz curves](https://en.wikipedia.org/wiki/Lorenz_curve), which are a popular graphical tool. 
+
+
+#### Definition
 
 Suppose that we have data $w_1, \ldots, w_n$ on the wealth of $n$ households, sorted from smallest to largest, so that $w_1$ is the wealth of the poorest household and $w_n$ that of the richest.
 
@@ -496,31 +507,19 @@ If everyone had the same wealth, the Lorenz curve would be the 45 degree line $L
 
 The more unequal the distribution, the further the curve sags below this line.
 
-We will also need a version of the Lorenz curve for survey data with weights, as in the {ref}`household wealth example <observed_distributions:weighted>` of {doc}`observed_distributions`.
-
-There, each household $i$ in the survey represents $\lambda_i$ households in the population.
-
-The weighted Lorenz curve is defined in the same way, except that household $i$ counts $\lambda_i$ times: $x_i$ becomes the share of total weight among the poorest $i$ households, and each $w_j$ in $y_i$ is multiplied by $\lambda_j$.
-
-The following function computes the points of the Lorenz curve, with or without weights.
+The following function computes the points of the Lorenz curve.
 
 ```{code-cell} ipython3
-def lorenz_curve(w, weights=None):
-    """
-    Return the points (x_i, y_i) of the Lorenz curve of the data w.
-
-    If weights are given, observation i counts weights[i] times.
-    """
-    w = np.asarray(w, dtype=float)
-    weights = np.ones(len(w)) if weights is None else np.asarray(weights, dtype=float)
-    order = np.argsort(w)                  # sort from smallest to largest
-    w, weights = w[order], weights[order]
-    x = np.cumsum(weights) / np.sum(weights)
-    y = np.cumsum(weights * w) / np.sum(weights * w)
-    return np.insert(x, 0, 0), np.insert(y, 0, 0)    # add the point (0, 0)
+def lorenz_curve(w):
+    "Return the points (x_i, y_i) of the Lorenz curve of the data w."
+    w = np.sort(w)                                   # smallest to largest
+    n = len(w)
+    x = np.arange(n + 1) / n                         # x_0, ..., x_n
+    y = np.insert(np.cumsum(w), 0, 0) / np.sum(w)    # y_0, ..., y_n
+    return x, y
 ```
 
-### A simulated example
+#### A simulated example
 
 Let's draw 2,000 values from a lognormal distribution, treat them as household wealth, and plot the Lorenz curve.
 
@@ -556,7 +555,7 @@ y_80
 
 So the richest 20% own more than half.
 
-### US income and wealth
+#### US income and wealth
 
 Now let's look at US data.
 
@@ -578,6 +577,36 @@ The data cover 20 survey years, roughly every three years.
 ```{code-cell} ipython3
 years = scf['year'].unique()
 years
+```
+
+Because SCF+ is a survey, each household carries a weight, as in the {ref}`household wealth example <observed_distributions:weighted>` of {doc}`observed_distributions`.
+
+So we redefine `lorenz_curve` to accept weights, which it uses when they are given; without weights it gives the same answer as before.
+
+```{admonition} The weighted Lorenz curve
+:class: dropdown
+
+In a survey, each household $i$ represents $\lambda_i$ households in the population.
+
+The weighted Lorenz curve is defined in the same way as before, except that household $i$ counts $\lambda_i$ times: $x_i$ becomes the share of total weight among the poorest $i$ households, and each $w_j$ in $y_i$ is multiplied by $\lambda_j$.
+```
+
+```{code-cell} ipython3
+:tags: [hide-input]
+
+def lorenz_curve(w, weights=None):
+    """
+    Return the points (x_i, y_i) of the Lorenz curve of the data w.
+
+    If weights are given, observation i counts weights[i] times.
+    """
+    w = np.asarray(w, dtype=float)
+    weights = np.ones(len(w)) if weights is None else np.asarray(weights, dtype=float)
+    order = np.argsort(w)                  # sort from smallest to largest
+    w, weights = w[order], weights[order]
+    x = np.cumsum(weights) / np.sum(weights)
+    y = np.cumsum(weights * w) / np.sum(weights * w)
+    return np.insert(x, 0, 0), np.insert(y, 0, 0)    # add the point (0, 0)
 ```
 
 Here are the Lorenz curves for 2016, computed with the survey weights.
@@ -621,13 +650,13 @@ for var, label in variables.items():
 
 The poorest half of US households owned only about 1% of total wealth.
 
-## The Gini coefficient
+### The Gini coefficient
 
 The Lorenz curve shows the whole distribution, but it is often useful to summarize inequality by a single number, for example to compare countries or to track changes over time.
 
 The most popular such number is the [Gini coefficient](https://en.wikipedia.org/wiki/Gini_coefficient).
 
-### Definition
+#### Definition
 
 The Gini coefficient $G$ is twice the area between the line of equality and the Lorenz curve, which is shaded in the next figure.
 
@@ -656,7 +685,7 @@ plt.show()
 Since the triangle under the line of equality has area $1/2$, the Gini coefficient lies between 0 and 1 when wealth is nonnegative.
 
 * $G = 0$ means complete equality: the Lorenz curve is the 45 degree line.
-* $G$ close to 1 means extreme inequality: one household owns almost everything, as in the first society at the start of this lecture.
+* $G$ close to 1 means extreme inequality: one household owns almost everything, as in the first of the two societies described above.
 
 There is also a more direct interpretation.
 
@@ -702,7 +731,7 @@ gini_coefficient(w), average_gap / (2 * w.mean())
 
 The two calculations agree.
 
-### Heavier tails, more inequality
+#### Heavier tails, more inequality
 
 How is the Gini coefficient related to the tail of the distribution?
 
@@ -732,7 +761,7 @@ In fact, for the Pareto distribution with $\alpha > 1$ the Gini coefficient is e
 
 So the heaviness of the tail goes a long way toward determining how unequal a distribution is.
 
-### Income inequality across countries
+#### Income inequality across countries
 
 The World Bank publishes Gini coefficients of income for many countries and years, which we have saved from its [World Development Indicators](https://data.worldbank.org/indicator/SI.POV.GINI).
 
@@ -745,8 +774,6 @@ gini_wb.head()
 The World Bank reports the Gini coefficient on a scale from 0 to 100, rather than 0 to 1.
 
 Its estimates come from household surveys, some of which measure consumption rather than income.
-
-Consumption is usually more equal than income, so comparisons across countries should be made with care.
 
 Let's look at the most recent estimate for each country.
 
@@ -776,8 +803,6 @@ pd.concat([latest_sorted.head(), latest_sorted.tail()])
 ```
 
 The least equal countries are mostly in southern Africa.
-
-India's position at the top of the list partly reflects the caveat above, since its estimate is based on consumption.
 
 Now let's compare several countries over time.
 
@@ -814,7 +839,7 @@ National figures like these hide large differences within countries.
 
 Their data can be explored with an [online tool](https://wdrg.aalto.fi/income-inequality-explorer/).
 
-### Income and wealth inequality in the US
+#### Income and wealth inequality in the US
 
 The World Bank data cover income only.
 
@@ -851,7 +876,7 @@ Both series fell slightly or stayed flat until around 1980, and rose steadily af
 
 (The bounds of 0 and 1 hold only for nonnegative data, and the negative net wealth of some households pushes the wealth Gini up slightly.)
 
-## Top shares
+### Top shares
 
 The Gini coefficient summarizes the whole distribution in one number, but it does not tell us *where* the inequality is.
 
@@ -859,7 +884,7 @@ Popular discussion often focuses instead on the share of income or wealth held b
 
 For example, the G20's first report on inequality, led by Joseph Stiglitz, found that the richest 1% of the world's population captured 41% of all new wealth created since 2000, while the poorest half gained 1%, as discussed in [this Guardian editorial](https://www.theguardian.com/commentisfree/2025/nov/30/the-guardian-view-on-the-inequality-emergency-why-a-nobel-prize-winners-warning-must-be-heeded).
 
-### Definition
+#### Definition
 
 The top $100 \times p$% share is the share of the total held by the richest fraction $p$ of the population.
 
@@ -880,7 +905,7 @@ def top_share(w, weights=None, p=0.1):
     return 1 - np.interp(1 - p, x, y)
 ```
 
-### US top shares
+#### US top shares
 
 Let's compute the top 10% shares of net wealth and total income in the US for each survey year.
 

@@ -172,7 +172,8 @@ Each row now stands for its adults, so its weight becomes the household weight t
 w = (shiw['net_wealth'] / shiw['adults']).to_numpy()   # wealth per adult
 λ = (shiw['weight'] * shiw['adults']).to_numpy()       # adults represented
 
-λ.sum() / 1e6     # Italian adults, in millions
+N_adults = λ.sum()
+N_adults / 1e6     # Italian adults, in millions
 ```
 
 (wealth_tax:survey_estimate)=
@@ -281,16 +282,37 @@ In the other countries there is a gap, often a very large one.
 
 And these are rich countries with good statistical agencies.
 
-In an early study of the global distribution of wealth, {cite:t}`davies2009level` found data on the distribution of wealth for only 20 countries, and had to infer it for all the others.
+```{admonition} Why do surveys miss the rich?
+:class: note
+
+Part of the reason is sample size: Italy has about one billionaire for every 750,000 adults, so a survey of 20,000 adults would rarely include one, even if everyone took part.
+
+Surveys can compensate by deliberately including more rich households, as the US survey does, but this requires information on who is rich, such as tax records, which survey designers often lack.
+
+In addition, rich households are less likely to agree to be interviewed.
+```
 
 
 ## A Pareto tail
 
-To fill the gap we need a model of the upper tail of the wealth distribution.
+Neither source tells us about people with wealth between 114 million euros and 0.96 billion euros, and the survey tells us little about people above 10 million euros, where it has only 20 observations.
+
+To fill in this part of the distribution, we need a model of the upper tail of the wealth distribution.
 
 As discussed in {ref}`the heavy tails lecture <heavy_tails:pareto_tails>`, wealth distributions typically have [Pareto tails](https://en.wikipedia.org/wiki/Pareto_distribution).
 
-This means that, for some threshold $u$ and tail index $\alpha$,
+To express this, let $\bar F(x) = \mathbb P\{W > x\}$ be the CCDF of wealth, which is the fraction of adults with wealth above $x$.
+
+A Pareto tail above a threshold $u$, with tail index $\alpha$, means that
+
+$$
+\bar F(x) = \bar F(u) \left( \frac{u}{x} \right)^\alpha
+\qquad (x \geq u)
+$$ (eq:wt_ccdf)
+
+Taking logs gives $\ln \bar F(x) = \ln \bar F(u) + \alpha \ln u - \alpha \ln x$, so, as in {ref}`the heavy tails lecture <heavy_tails:pareto_tails>`, the CCDF is a straight line with slope $-\alpha$ on log-log axes.
+
+Dividing both sides of {eq}`eq:wt_ccdf` by $\bar F(u)$ gives
 
 $$
 \mathbb P\{W > x \mid W > u\} = \left( \frac{u}{x} \right)^\alpha
@@ -299,48 +321,42 @@ $$ (eq:wt_tail)
 
 In other words, among people with wealth above $u$, wealth has a Pareto distribution with tail index $\alpha$ and minimum value $u$, as defined in {doc}`prob_dist`.
 
-If $N_u$ people have wealth above $u$, then the number with wealth above any $x \geq u$ is
-
-$$
-N(x) = N_u \left( \frac{u}{x} \right)^\alpha
-$$ (eq:wt_count)
-
-Taking logs gives $\ln N(x) = \ln N_u + \alpha \ln u - \alpha \ln x$, so, as in {ref}`the heavy tails lecture <heavy_tails:pareto_tails>`, the counts lie on a straight line with slope $-\alpha$ on log-log axes.
-
 Let's check whether the data look like this.
 
-The next function counts the adults in the survey with wealth above each point of a grid.
+The next function computes the CCDF from the survey, with each row counted according to its weight.
 
 ```{code-cell} ipython3
-def count_above(x_grid, w, λ):
-    "Number of adults with wealth above each point of x_grid."
-    return np.array([λ[w > x].sum() for x in x_grid])
+def weighted_ccdf(x_grid, w, λ):
+    "Fraction of adults with wealth above each point of x_grid."
+    return np.array([λ[w > x].sum() for x in x_grid]) / λ.sum()
 ```
 
-We plot these counts on log-log axes, together with the number of Forbes billionaires above each level of wealth.
+We plot it on log-log axes, together with the Forbes billionaires.
+
+The fraction of Italian adults with wealth at or above that of the $k$-th richest billionaire is $k$ divided by the number of adults in Italy.
 
 ```{code-cell} ipython3
 ---
 mystnb:
   figure:
     caption: Wealth in the survey and the Forbes list
-    name: fig:wt-counts
+    name: fig:wt-ccdf
 ---
 x_grid = np.geomspace(1e5, 2e8, 300)
 forbes_sorted = np.sort(forbes)[::-1]
-forbes_counts = np.arange(1, len(forbes) + 1)   # number at or above each value
+forbes_ccdf = np.arange(1, len(forbes) + 1) / N_adults
 
 fig, ax = plt.subplots()
-ax.loglog(x_grid, count_above(x_grid, w, λ), lw=2, label='survey')
-ax.loglog(forbes_sorted, forbes_counts, 'o', ms=4, label='Forbes')
-ax.set_ylim(0.5, 3e7)
+ax.loglog(x_grid, weighted_ccdf(x_grid, w, λ), lw=2, label='survey')
+ax.loglog(forbes_sorted, forbes_ccdf, 'o', ms=4, label='Forbes')
+ax.set_ylim(1e-8, 1)
 ax.set_xlabel('net wealth (euros)')
-ax.set_ylabel('number of adults above')
+ax.set_ylabel('fraction of adults above')
 ax.legend()
 plt.show()
 ```
 
-In {numref}`fig:wt-counts`, between about 1 million and 10 million euros, the survey curve is close to a straight line, as a Pareto tail would predict.
+In {numref}`fig:wt-ccdf`, between about 1 million and 10 million euros, the survey CCDF is close to a straight line, as a Pareto tail would predict.
 
 Above 10 million euros it drops away sharply, reflecting the small number of rich households in the sample.
 
@@ -362,6 +378,8 @@ $$
                    {\sum_{i: w_i > u} \lambda_i \ln (w_i / u)}
 $$
 
+We also need $\bar F(u)$, which we estimate as the fraction of adults, counted by weight, with wealth above $u$.
+
 ```{code-cell} ipython3
 def tail_index(u, w, λ):
     "Weighted maximum likelihood estimate of the Pareto tail index above u."
@@ -370,26 +388,30 @@ def tail_index(u, w, λ):
 
 u = 2e6
 α_hat = tail_index(u, w, λ)
-N_u = λ[w > u].sum()
-print(f"α_hat = {α_hat:.2f}, N_u = {N_u:,.0f}")
+F_u = weighted_ccdf([u], w, λ)[0]
+print(f"α_hat = {α_hat:.2f}, F_u = {F_u:.4f}")
 ```
+
+So about 0.6% of Italian adults have wealth above 2 million euros.
 
 ### A test
 
 The estimate uses survey households worth at most about 100 million euros per adult.
 
-But {eq}`eq:wt_count` also predicts the number of people above any level of wealth, far beyond the survey.
+But {eq}`eq:wt_ccdf` also predicts the fraction of adults above any level of wealth, far beyond the survey.
 
-Setting $x$ equal to the wealth of the poorest Forbes billionaire gives a prediction that we can compare with the Forbes list.
+Multiplying this fraction by the number of adults in Italy gives the expected number of people above that level.
+
+Setting the level equal to the wealth of the poorest Forbes billionaire gives a prediction that we can compare with the Forbes list.
 
 ```{code-cell} ipython3
 c_forbes = forbes.min()
-predicted = N_u * (u / c_forbes)**α_hat
-print(f"predicted number above {c_forbes / 1e9:.2f} billion euros: {predicted:.0f}")
+predicted = N_adults * F_u * (u / c_forbes)**α_hat
+print(f"expected number above {c_forbes / 1e9:.2f} billion euros: {predicted:.0f}")
 print(f"number on the Forbes list: {len(forbes)}")
 ```
 
-The model predicts 83 billionaires, against 65 on the Forbes list.
+The model predicts about 83 billionaires, against 65 on the Forbes list.
 
 This is a demanding test, since almost all of the people used to fit the model are worth less than 1% as much as a billionaire.
 
@@ -405,12 +427,12 @@ mystnb:
 x_fit = np.geomspace(u, 4e10, 100)
 
 fig, ax = plt.subplots()
-ax.loglog(x_grid, count_above(x_grid, w, λ), lw=2, label='survey')
-ax.loglog(forbes_sorted, forbes_counts, 'o', ms=4, label='Forbes')
-ax.loglog(x_fit, N_u * (u / x_fit)**α_hat, 'k--', lw=2, label='fitted Pareto tail')
-ax.set_ylim(0.5, 3e7)
+ax.loglog(x_grid, weighted_ccdf(x_grid, w, λ), lw=2, label='survey')
+ax.loglog(forbes_sorted, forbes_ccdf, 'o', ms=4, label='Forbes')
+ax.loglog(x_fit, F_u * (u / x_fit)**α_hat, 'k--', lw=2, label='fitted Pareto tail')
+ax.set_ylim(1e-8, 1)
 ax.set_xlabel('net wealth (euros)')
-ax.set_ylabel('number of adults above')
+ax.set_ylabel('fraction of adults above')
 ax.legend()
 plt.show()
 ```
@@ -424,13 +446,13 @@ So a single Pareto tail is broadly consistent with both sources.
 
 {numref}`fig:wt-fit` also shows where the survey and the model part company.
 
-Let's compare the counts above a few levels of wealth.
+To see this more concretely, let's compare, for a few levels of wealth, the number of adults that the survey places above each level with the expected number under the fitted tail.
 
 ```{code-cell} ipython3
-levels = [5e6, 10e6, 20e6, 50e6]
+levels = np.array([5e6, 10e6, 20e6, 50e6])
 pd.DataFrame({'survey rows': [np.sum(w > x) for x in levels],
-              'survey count': np.round(count_above(levels, w, λ)),
-              'Pareto count': np.round(N_u * (u / np.array(levels))**α_hat)},
+              'survey count': np.round(N_adults * weighted_ccdf(levels, w, λ)),
+              'Pareto count': np.round(N_adults * F_u * (u / levels)**α_hat)},
              index=['above 5M', 'above 10M', 'above 20M', 'above 50M'])
 ```
 
@@ -453,11 +475,11 @@ We now estimate revenue in three pieces:
 
 For the middle piece we use simulation.
 
-By {eq}`eq:wt_count`, the fitted tail places $N_u (u / c)^{\hat \alpha}$ people above $c$.
+By {eq}`eq:wt_ccdf`, the expected number of adults with wealth above $c$ is $N \bar F(u) (u / c)^{\hat \alpha}$, where $N$ is the number of adults in Italy.
 
-Among these people, wealth has a Pareto distribution with tail index $\hat \alpha$ and minimum value $c$, since dividing $N(x)$ by $N(c)$ gives $(c / x)^{\hat \alpha}$, which is {eq}`eq:wt_tail` with $c$ in place of $u$.
+Among these people, wealth has a Pareto distribution with tail index $\hat \alpha$ and minimum value $c$, by {eq}`eq:wt_tail` with $c$ in place of $u$.
 
-So we draw that many values from this distribution, discard those above the poorest Forbes billionaire (since the Forbes list already covers them), and add up their tax.
+So we draw that many values (rounded to a whole number) from this distribution, discard those above the poorest Forbes billionaire (since the Forbes list already covers them), and add up their tax.
 
 As in {doc}`prob_dist`, SciPy's `pareto` sets the minimum value with the argument `scale`.
 
@@ -468,7 +490,7 @@ def revenue(α, c, tax=h, seed=1234):
     below = w <= c
     from_survey = np.sum(λ[below] * tax(w[below]))
 
-    n = int(round(N_u * (u / c)**α))
+    n = int(round(N_adults * F_u * (u / c)**α))
     draws = scipy.stats.pareto(α, scale=c).rvs(n, random_state=rng)
     draws = draws[draws < c_forbes]
     from_tail = tax(draws).sum()

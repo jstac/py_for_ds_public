@@ -68,8 +68,6 @@ It taxes net wealth (assets minus debts) at the following marginal rates.
 
 The marginal rate rises by 0.883 percentage points at each of the thresholds 2, 5 and 10 million.
 
-So the tax is 0.883% of wealth above 2 million, plus 0.883% of wealth above 5 million, plus 0.883% of wealth above 10 million.
-
 Here is this schedule as a Python function.
 
 ```{code-cell} ipython3
@@ -82,7 +80,49 @@ def h(w):
     return sum(rate_step * np.maximum(w - t, 0) for t in thresholds)
 ```
 
-Let's check it on a few wealth levels.
+{numref}`fig:wt-schedule` shows the schedule.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: The CGIL tax schedule
+    name: fig:wt-schedule
+---
+x = np.linspace(0, 15e6, 1000)
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+
+ax = axes[0]
+bottom = np.zeros_like(x)
+for t in thresholds:
+    layer = np.where(x > t, rate_step * 100, 0)
+    ax.fill_between(x / 1e6, bottom, bottom + layer, alpha=0.6,
+                    label=f'+0.883% above {t / 1e6:.0f}M')
+    bottom = bottom + layer
+ax.plot(x / 1e6, bottom, 'k', lw=2)
+ax.set_xlabel('net wealth (million euros)')
+ax.set_ylabel('marginal rate (%)')
+ax.set_title('marginal rate')
+ax.legend(loc='upper left')
+
+ax = axes[1]
+ax.plot(x / 1e6, h(x) / 1e3, lw=2)
+for t in thresholds:
+    ax.axvline(t / 1e6, color='k', ls=':', lw=1)
+ax.set_xlabel('net wealth (million euros)')
+ax.set_ylabel('tax (thousand euros)')
+ax.set_title('tax paid')
+
+plt.tight_layout()
+plt.show()
+```
+
+In the left panel, the marginal rate is built from three layers of 0.883 percentage points, starting at 2, 5 and 10 million euros, and each term of the sum in `h` corresponds to one layer.
+
+The right panel shows the tax paid, which rises more steeply each time the marginal rate steps up.
+
+Let's check `h` on a few wealth levels.
 
 ```{code-cell} ipython3
 for wealth in [1e6, 3e6, 20e6, 1e9]:

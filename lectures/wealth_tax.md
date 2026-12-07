@@ -203,43 +203,63 @@ T_survey = np.sum(λ * h(w))
 print(f"survey estimate: {T_survey / 1e9:.1f} billion euros per year")
 ```
 
-This is less than half the 26 billion euros that the CGIL expects.
+Is this estimate accurate?
 
-Let's look at how many adults the survey places in each bracket, together with the numbers of taxpayers that the CGIL gives in the Osservatorio CPI review.
+The CGIL's estimate, reported in the [Osservatorio CPI review](https://osservatoriocpi.unicatt.it/pubblicazioni/2026/le-proposte-di-imposta-patrimoniale-a-confronto-gettito-criticita-e-alternative.html), is about 26 billion euros, more than twice as much as ours.
+
+Whose number is closer to reality?
+
+(wealth_tax:survey_problems)=
+## Problems with the survey
+
+There are in fact good reasons to distrust the estimate we produced above, based
+only on the survey.
+
+One key issue is that the survey contains too few rich people.
+
+(wealth_tax:brackets)=
+### Too few rich people
+
+To begin examining this issue,
+let's count the adults that the survey places in two groups, from 2 to 10
+million euros and above 10 million euros, and compare them with the numbers of
+taxpayers that the CGIL reports in the Osservatorio CPI review.
 
 ```{code-cell} ipython3
-edges = [2_000_000, 5_000_000, 10_000_000, np.inf]
-survey_counts = [λ[(w > a) & (w <= b)].sum() for a, b in zip(edges[:-1], edges[1:])]
-sample_counts = [np.sum((w > a) & (w <= b)) for a, b in zip(edges[:-1], edges[1:])]
+edges = [2_000_000, 10_000_000, np.inf]
+groups = list(zip(edges[:-1], edges[1:]))
+sample_counts = [np.sum((w > a) & (w <= b)) for a, b in groups]
+survey_counts = [λ[(w > a) & (w <= b)].sum() for a, b in groups]
 
 pd.DataFrame({'survey rows': sample_counts,
               'adults represented': np.round(survey_counts, -3).astype(int),
-              'CGIL estimate': [392_000, 53_000, 22_000]},
-             index=['2M-5M', '5M-10M', 'above 10M'])
+              'CGIL estimate': [445_000, 22_000]},
+             index=['2M-10M', 'above 10M'])
 ```
 
-The survey finds fewer taxpayers than the CGIL in the lowest bracket, more in the middle one and fewer in the top one.
+The survey finds far fewer taxpayers than the CGIL in both groups.
 
-The top bracket is the one that matters most, since it has the highest rate and by far the most taxable wealth.
+Moreover, above 10 million euros, where the tax rate is highest, the survey's figure rests on only 20 households (the column `survey rows`).
 
-Yet the survey has only 20 observations there (the column `survey rows`).
+Of course, the CGIL estimates might also be wrong, so let's dig a bit further.
 
 
-## The missing rich
+### Limited coverage
 
-How high does the survey reach?
+We can easily see that the survey is missing rich people by looking at the wealthiest individual.
 
 ```{code-cell} ipython3
-print(f"largest wealth per adult in the survey: {w.max() / 1e6:.0f} million euros")
+print(f"Wealth of the richest adult in the survey: {w.max() / 1e6:.0f} million euros")
 ```
 
-The richest adult in the survey has about 114 million euros.
+Italy certainly has many people with higher wealth.
 
-Yet Italy has dozens of billionaires.
+As one piece of evidence, consider the [Forbes billionaires
+list](https://en.wikipedia.org/wiki/The_World%27s_Billionaires) from April 2023,
+which we used in {doc}`heavy_tails`.
 
-We can see them in the [Forbes billionaires list](https://en.wikipedia.org/wiki/The_World%27s_Billionaires) from April 2023, which we used in {doc}`heavy_tails`.
-
-Forbes reports wealth in millions of US dollars, which we convert to euros at 1.10 dollars per euro, roughly the exchange rate at the time.
+Forbes reports wealth in millions of US dollars, which we convert to euros at
+1.10 dollars per euro, roughly the exchange rate at the time.
 
 ```{code-cell} ipython3
 qe_data = 'https://raw.githubusercontent.com/QuantEcon/data-lectures/main/lectures/'
@@ -264,17 +284,24 @@ print(f"tax paid by Forbes billionaires: {T_forbes / 1e9:.1f} billion euros per 
 print(f"survey + Forbes: {(T_survey + T_forbes) / 1e9:.1f} billion euros per year")
 ```
 
-Sixty-five people would pay about half as much as the hundreds of thousands of taxpayers in the survey.
+Now we have a new estimate for the revenue that would be raised from a wealth
+tax (the sum above).
 
-But even the two sources together leave a gap: nobody in either of them has wealth between 114 million euros (the richest adult in the survey) and 0.96 billion euros (the poorest Forbes billionaire).
+However, we have reason to suspect that actual revenue would be even higher.
 
-There are certainly many such people in Italy, but neither source records them.
+This is because there appears to be a gap between the two sources.
+
+Nobody in either of them has wealth between 114 million euros (the richest adult in the survey) and 0.96
+billion euros (the poorest Forbes billionaire).
+
+It is likely there are many such people in Italy. 
+
 
 ### A common problem
 
-This gap is not peculiar to Italy.
+One piece of evidence in this direction is (slightly dated) work by {cite:t}`vermeulen2018fat`, using surveys from around 2010.
 
-{cite:t}`vermeulen2018fat` compared the richest household in each country's wealth survey with the poorest person on the Forbes list for that country, using surveys from around 2010.
+{cite:t}`vermeulen2018fat` looked at a number of countries, comparing for each one the richest household in each country's wealth survey with the poorest person on the Forbes list for that country. 
 
 Here are some of his figures, in millions of euros.
 
@@ -289,9 +316,8 @@ Here are some of his figures, in millions of euros.
 
 The US survey, which makes an exceptional effort to include rich households, reaches the Forbes list.
 
-In the other countries there is a gap, often a very large one.
+In the other countries there is a gap, and often a very large one.
 
-And these are rich countries with good statistical agencies.
 
 ```{admonition} Why do surveys miss the rich?
 :class: note
@@ -303,36 +329,44 @@ Surveys can compensate by deliberately including more rich households, as the US
 In addition, rich households are less likely to agree to be interviewed.
 ```
 
+(wealth_tax:survey_tail)=
+### The shape of the tail
 
-## A Pareto tail
+Another way to see the problem is to look at the shape of the wealth distribution that the survey implies.
 
-Neither source tells us about people with wealth between 114 million euros and 0.96 billion euros, and the survey tells us little about people above 10 million euros, where it has only 20 observations.
+As discussed in {ref}`the heavy tails lecture <heavy_tails:pareto_tails>`, wealth distributions typically have [Pareto tails](https://en.wikipedia.org/wiki/Pareto_distribution): above some level of wealth, the CCDF is close to a straight line on log-log axes.
 
-To fill in this part of the distribution, we need a model of the upper tail of the wealth distribution.
+This regularity was first documented by {cite:t}`pareto1896cours`, and has since been found in many countries and periods, including among the people on the Forbes list {cite}`klass2006forbes` and in European wealth data {cite}`vermeulen2018fat`.
 
-As discussed in {ref}`the heavy tails lecture <heavy_tails:pareto_tails>`, wealth distributions typically have [Pareto tails](https://en.wikipedia.org/wiki/Pareto_distribution).
+```{note}
+It is also what economic theory predicts: models in which households earn random returns on their wealth, as owners of businesses and financial assets do, generate Pareto tails {cite}`benhabib2011distribution,gabaix2016dynamics,ma2020income`.
 
-To express this, let $\bar F(x) = \mathbb P\{W > x\}$ be the CCDF of wealth, which is the fraction of adults with wealth above $x$.
+See {cite:t}`gabaix2016power` and {cite:t}`benhabib2018skewed` for surveys of this literature.
+```
 
-A Pareto tail above a threshold $u$, with tail index $\alpha$, means that
+For reference, here are some published estimates of the tail index $\alpha$.
 
-$$
-\bar F(x) = \bar F(u) \left( \frac{u}{x} \right)^\alpha
-\qquad (x \geq u)
-$$ (eq:wt_ccdf)
+Using the Forbes 400 for 1988–2003, {cite:t}`klass2006forbes` estimate $\alpha = 1.49$ for the United States.
 
-Taking logs gives $\ln \bar F(x) = \ln \bar F(u) + \alpha \ln u - \alpha \ln x$, so, as in {ref}`the heavy tails lecture <heavy_tails:pareto_tails>`, the CCDF is a straight line with slope $-\alpha$ on log-log axes.
+{cite:t}`vermeulen2014fat` combines the wealth surveys of around 2010 with the Forbes list, and obtains the following estimates for household wealth above 1 million euros.
 
-Dividing both sides of {eq}`eq:wt_ccdf` by $\bar F(u)$ gives
+| Country | Tail index $\alpha$ |
+|---|---|
+| United States | 1.47 |
+| Germany | 1.39 |
+| France | 1.70 |
+| Italy | 1.59 |
+| Spain | 1.79 |
+| Netherlands | 1.53 |
+| Belgium | 1.81 |
+| Austria | 1.42 |
+| Portugal | 1.48 |
 
-$$
-\mathbb P\{W > x \mid W > u\} = \left( \frac{u}{x} \right)^\alpha
-\qquad (x \geq u)
-$$ (eq:wt_tail)
+Most of these estimates lie between about 1.4 and 1.8.
 
-In other words, among people with wealth above $u$, wealth has a Pareto distribution with tail index $\alpha$ and minimum value $u$, as defined in {doc}`prob_dist`.
+Since the log of a Pareto CCDF is a straight line with slope $-\alpha$, they correspond to slopes between about $-1.4$ and $-1.8$ when the log of the CCDF is plotted against the log of wealth.
 
-Let's check whether the data look like this.
+Let's see whether the survey data look like this.
 
 The next function computes the CCDF from the survey, with each row counted according to its weight.
 
@@ -342,36 +376,77 @@ def weighted_ccdf(x_grid, w, λ):
     return np.array([λ[w > x].sum() for x in x_grid]) / λ.sum()
 ```
 
-We plot it on log-log axes, together with the Forbes billionaires.
+We plot the log of the CCDF against the log of wealth.
 
-The fraction of Italian adults with wealth at or above that of the $k$-th richest billionaire is $k$ divided by the number of adults in Italy.
+The grid stops just below the wealth of the richest adult in the survey, since above that point the CCDF is zero and its log is undefined.
+
+We also fit a regression line to all the points in the figure, as we would if the survey's distribution were Pareto.
 
 ```{code-cell} ipython3
 ---
 mystnb:
   figure:
-    caption: Wealth in the survey and the Forbes list
-    name: fig:wt-ccdf
+    caption: The CCDF of wealth in the survey
+    name: fig:wt-survey-ccdf
 ---
-x_grid = np.geomspace(100_000, 200_000_000, 300)
-forbes_sorted = np.sort(forbes)[::-1]
-forbes_ccdf = np.arange(1, len(forbes) + 1) / N_adults
+x_grid = np.geomspace(100_000, w.max(), 300, endpoint=False)
+log_x = np.log(x_grid)
+log_ccdf = np.log(weighted_ccdf(x_grid, w, λ))
+
+slope, intercept = np.polyfit(log_x, log_ccdf, 1)
+print(f"slope of the regression line: {slope:.2f}")
 
 fig, ax = plt.subplots()
-ax.loglog(x_grid, weighted_ccdf(x_grid, w, λ), lw=2, label='survey')
-ax.loglog(forbes_sorted, forbes_ccdf, 'o', ms=4, label='Forbes')
-ax.set_ylim(1e-8, 1)
-ax.set_xlabel('net wealth (euros)')
-ax.set_ylabel('fraction of adults above')
+ax.plot(log_x, log_ccdf, lw=2, label='survey')
+ax.plot(log_x, intercept + slope * log_x, 'k--', lw=2, label='regression line')
+ax.set_xlabel('log of net wealth')
+ax.set_ylabel('log of fraction of adults above')
 ax.legend()
 plt.show()
 ```
 
-In {numref}`fig:wt-ccdf`, between about 1 million and 10 million euros, the survey CCDF is close to a straight line, as a Pareto tail would predict.
+In {numref}`fig:wt-survey-ccdf`, between about 1 million and 10 million euros (from about 14 to 16 on the horizontal axis), the curve is close to a straight line, as a Pareto tail would predict.
 
-Above 10 million euros it drops away sharply, reflecting the small number of rich households in the sample.
+Above 10 million euros, however, it drops away sharply, and it ends at 114 million euros, the wealth of the richest adult in the survey.
 
-To the right, after the gap, are the Forbes billionaires.
+As a result, the regression line fits poorly almost everywhere: it is too steep for the straight part of the curve, and it misses the drop above 10 million euros.
+
+Its slope, about $-2.4$, corresponds to a tail index of about 2.4, which is a long way from the estimate of 1.59 for Italy in the table above, and from the estimates for similar economies, such as Germany, France, Spain, Austria and Portugal.
+
+Given the evidence for Pareto tails, and the billionaires we have just seen, this drop is not a credible description of Italian wealth.
+
+It is instead a sign of missing observations: the survey contains too few rich people to trace out the top of the distribution.
+
+So we cannot simply use the survey data to estimate revenue.
+
+
+## A Pareto tail
+
+What can we do instead?
+
+Our approach is to keep the survey where it is reliable, and to replace it above that point with a Pareto tail.
+
+We estimate the tail from the survey, and then check it against the Forbes list, which the estimate does not use.
+
+To express the Pareto assumption, let $\bar F(x) = \mathbb P\{W > x\}$ be the CCDF of wealth, which is the fraction of adults with wealth above $x$.
+
+A Pareto tail above a threshold $u$, with tail index $\alpha$, means that
+
+$$
+\bar F(x) = \bar F(u) \left( \frac{u}{x} \right)^\alpha
+\qquad (x \geq u)
+$$ (eq:wt_ccdf)
+
+Taking logs gives $\ln \bar F(x) = \ln \bar F(u) + \alpha \ln u - \alpha \ln x$, so the CCDF is a straight line with slope $-\alpha$ on log-log axes.
+
+Dividing both sides of {eq}`eq:wt_ccdf` by $\bar F(u)$ gives
+
+$$
+\mathbb P\{W > x \mid W > u\} = \left( \frac{u}{x} \right)^\alpha
+\qquad (x \geq u)
+$$ (eq:wt_tail)
+
+In other words, among people with wealth above $u$, wealth has a Pareto distribution with tail index $\alpha$ and minimum value $u$, as defined in {doc}`prob_dist`.
 
 (wealth_tax:tail_index)=
 ### Estimating the tail index
@@ -428,6 +503,8 @@ This is a demanding test, since almost all of the people used to fit the model a
 
 {numref}`fig:wt-fit` shows the fitted line, extended across the gap.
 
+In the figure, the Forbes billionaires are plotted as points: the fraction of Italian adults with wealth at or above that of the $k$-th richest billionaire is $k$ divided by the number of adults in Italy.
+
 ```{code-cell} ipython3
 ---
 mystnb:
@@ -435,6 +512,8 @@ mystnb:
     caption: The fitted Pareto tail
     name: fig:wt-fit
 ---
+forbes_sorted = np.sort(forbes)[::-1]
+forbes_ccdf = np.arange(1, len(forbes) + 1) / N_adults
 x_fit = np.geomspace(u, 40_000_000_000, 100)
 
 fig, ax = plt.subplots()
@@ -559,7 +638,7 @@ Our central estimate of about 35 billion euros is higher than the CGIL's 26 bill
 
 Most of the difference comes from the top bracket, where the marginal rate is highest.
 
-Above 10 million euros, the Pareto tail places about 35,000 people (see the {ref}`comparison of counts <wealth_tax:cutoff>`), the CGIL about 22,000 and the survey about 15,000 (see the {ref}`table of brackets <wealth_tax:survey_estimate>`).
+Above 10 million euros, the Pareto tail places about 35,000 people (see the {ref}`comparison of counts <wealth_tax:cutoff>`), the CGIL about 22,000 and the survey about 15,000 (see the {ref}`table of groups <wealth_tax:brackets>`).
 
 The CGIL estimate rests on different data and methods, and with so much revenue coming from people that no data source observes, we should not expect close agreement.
 

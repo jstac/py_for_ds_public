@@ -229,6 +229,7 @@ Many other economic variables, such as income, wealth, and the sizes of firms an
 
 For variables like these, one particular kind of heavy tail turns up again and again.
 
+(heavy_tails:pareto_tails)=
 ### Pareto tails
 
 Recall from {doc}`prob_dist` that the Pareto distribution with tail index $\alpha$ and minimum value $\bar x$ satisfies

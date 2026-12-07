@@ -13,10 +13,602 @@ kernelspec:
 
 # Application: A Wealth Tax
 
-```{note}
-This lecture is under construction.
+```{index} single: Wealth Tax; Pareto Tails
 ```
 
-Topics:
+How much revenue would a tax on the wealth of the very rich raise?
 
-* Estimating the revenue from a wealth tax, using Pareto tails and estimation
+This is a live question in many countries, and in this lecture we try to answer it for Italy.
+
+In 2025 and 2026, a [wealth tax](https://en.wikipedia.org/wiki/Wealth_tax) was at the centre of Italian political debate.
+
+Italy's largest trade union, the [CGIL](https://en.wikipedia.org/wiki/Italian_General_Confederation_of_Labour), proposed an annual tax on individual net wealth above 2 million euros, which it estimated would raise about 26 billion euros a year.
+
+The leader of the main opposition party has spoken in favour of a version of the tax proposed by the economist [Gabriel Zucman](https://en.wikipedia.org/wiki/Gabriel_Zucman), which would apply only above 100 million euros.
+
+How reliable are revenue estimates like these?
+
+A [November 2026 review](https://osservatoriocpi.unicatt.it/pubblicazioni/2026/le-proposte-di-imposta-patrimoniale-a-confronto-gettito-criticita-e-alternative.html) of the Italian proposals by the Osservatorio CPI, a public finance research centre, stresses that they are highly uncertain.
+
+One reason is that Italy has no public register of wealth, so nobody observes the wealth of every taxpayer.
+
+Instead, we have to piece together the distribution of wealth from incomplete sources.
+
+In this lecture we combine
+
+1. a household survey, which covers most of the population but misses the very rich,
+2. a list of billionaires, which covers only the very top, and
+3. an assumption, based on {doc}`heavy_tails`, about the part of the distribution that neither source covers.
+
+As we will see, this last part turns out to be where most of the revenue comes from.
+
+We use the following imports.
+
+```{code-cell} ipython3
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import scipy.stats
+
+np.set_printoptions(legacy='1.25')   # print scalars as plain numbers
+```
+
+## The proposal
+
+We study the CGIL proposal, as described in the review cited above.
+
+It taxes net wealth (assets minus debts) at the following marginal rates.
+
+| Net wealth | Marginal rate |
+|---|---|
+| up to 2 million euros | 0% |
+| 2 to 5 million euros | 0.883% |
+| 5 to 10 million euros | 1.766% |
+| above 10 million euros | 2.649% |
+
+The marginal rate rises by 0.883 percentage points at each of the thresholds 2, 5 and 10 million.
+
+So the tax is 0.883% of wealth above 2 million, plus 0.883% of wealth above 5 million, plus 0.883% of wealth above 10 million.
+
+Here is this schedule as a Python function.
+
+```{code-cell} ipython3
+thresholds = np.array([2e6, 5e6, 10e6])
+rate_step = 0.00883
+
+def h(w):
+    "CGIL tax paid by a person with net wealth w, in euros."
+    w = np.asarray(w, dtype=float)
+    return sum(rate_step * np.maximum(w - t, 0) for t in thresholds)
+```
+
+Let's check it on a few wealth levels.
+
+```{code-cell} ipython3
+for wealth in [1e6, 3e6, 20e6, 1e9]:
+    print(f"wealth {wealth:>13,.0f} euros: tax {h(wealth):>11,.0f} euros")
+```
+
+A person worth one billion euros would pay about 26 million euros a year, or 2.6% of their wealth.
+
+Total revenue is the sum of the tax over all adults in Italy.
+
+To compute it, we need to know how wealth is distributed, especially at the top.
+
+
+## The survey
+
+Our main source is the Bank of Italy's [Survey on Household Income and Wealth](https://en.wikipedia.org/wiki/Survey_on_Household_Income_and_Wealth), which records the assets and debts of about 10,000 households.
+
+We use the survey for 2022, the most recent available.
+
+```{code-cell} ipython3
+book_data = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/_static/lecture_specific/'
+shiw = pd.read_csv(book_data + 'wealth_tax/italy_household_wealth_2022.csv')
+shiw.head()
+```
+
+Each row is a household, with its net wealth in euros and its number of adults.
+
+As in the {ref}`household wealth example <observed_distributions:weighted>` of {doc}`observed_distributions`, each row also has a weight, which is the number of Italian households that the row represents.
+
+```{code-cell} ipython3
+shiw['weight'].sum() / 1e6     # Italian households, in millions
+```
+
+### Households and individuals
+
+The tax applies to individuals, but the survey records the wealth of households.
+
+So we need an assumption about how wealth is divided within a household.
+
+We follow common practice and split household wealth equally among the adults in the household.
+
+A couple with 6 million euros then counts as two people with 3 million each.
+
+Each row now stands for its adults, so its weight becomes the household weight times the number of adults.
+
+```{code-cell} ipython3
+w = (shiw['net_wealth'] / shiw['adults']).to_numpy()   # wealth per adult
+λ = (shiw['weight'] * shiw['adults']).to_numpy()       # adults represented
+
+λ.sum() / 1e6     # Italian adults, in millions
+```
+
+### The survey estimate
+
+The most direct estimate of revenue adds up the tax over the rows of the survey, with each row counted according to its weight:
+
+$$
+\hat T_S = \sum_i \lambda_i \, h(w_i)
+$$
+
+Here $w_i$ is wealth per adult in row $i$ and $\lambda_i$ is the number of adults the row represents.
+
+```{code-cell} ipython3
+T_survey = np.sum(λ * h(w))
+print(f"survey estimate: {T_survey / 1e9:.1f} billion euros per year")
+```
+
+This is less than half the 26 billion euros that the CGIL expects.
+
+Let's look at how many adults the survey places in each bracket, together with the numbers that the CGIL gives in the same review.
+
+```{code-cell} ipython3
+edges = [2e6, 5e6, 10e6, np.inf]
+survey_counts = [λ[(w > a) & (w <= b)].sum() for a, b in zip(edges[:-1], edges[1:])]
+sample_counts = [np.sum((w > a) & (w <= b)) for a, b in zip(edges[:-1], edges[1:])]
+
+pd.DataFrame({'survey rows': sample_counts,
+              'adults represented': np.round(survey_counts, -3).astype(int),
+              'CGIL estimate': [392_000, 53_000, 22_000]},
+             index=['2M-5M', '5M-10M', 'above 10M'])
+```
+
+The survey finds fewer taxpayers than the CGIL in the lowest bracket, more in the middle one and fewer in the top one.
+
+The top bracket is the one that matters most, since it has the highest rate and by far the most taxable wealth.
+
+Yet the survey has only 20 observations there.
+
+
+## The missing rich
+
+How high does the survey reach?
+
+```{code-cell} ipython3
+print(f"largest wealth per adult in the survey: {w.max() / 1e6:.0f} million euros")
+```
+
+Yet Italy has dozens of billionaires.
+
+We can see them in the [Forbes billionaires list](https://en.wikipedia.org/wiki/The_World%27s_Billionaires) from April 2023, which we used in {doc}`heavy_tails`.
+
+Forbes reports wealth in millions of US dollars, which we convert to euros at 1.10 dollars per euro, roughly the exchange rate at the time.
+
+```{code-cell} ipython3
+qe_data = 'https://raw.githubusercontent.com/QuantEcon/data-lectures/main/lectures/'
+billionaires = pd.read_csv(qe_data + 'forbes-billionaires.csv')
+
+usd_per_eur = 1.10
+italy = billionaires.loc[billionaires['country'] == 'Italy', 'realTimeWorth']
+forbes = italy.dropna().to_numpy() * 1e6 / usd_per_eur   # euros
+
+print(f"Italian billionaires: {len(forbes)}")
+print(f"poorest: {forbes.min() / 1e9:.2f} billion euros")
+print(f"combined wealth: {forbes.sum() / 1e9:.0f} billion euros")
+```
+
+(Three entries without a value were dropped.)
+
+Forbes estimates the wealth of each person on the list, so we can apply the tax to each of them directly.
+
+```{code-cell} ipython3
+T_forbes = h(forbes).sum()
+print(f"tax paid by Forbes billionaires: {T_forbes / 1e9:.1f} billion euros per year")
+print(f"survey + Forbes: {(T_survey + T_forbes) / 1e9:.1f} billion euros per year")
+```
+
+Sixty-five people would pay about half as much as the hundreds of thousands of taxpayers in the survey.
+
+But even the two sources together leave a gap: nobody in either of them has wealth between about 100 million euros and about 1 billion euros.
+
+There are certainly many such people in Italy, but neither source records them.
+
+### A common problem
+
+This gap is not peculiar to Italy.
+
+{cite:t}`vermeulen2018fat` compared the richest household in each country's wealth survey with the poorest person on the Forbes list for that country, using surveys from around 2010.
+
+Here are some of his figures, in millions of euros.
+
+| Country | Richest household in survey | Poorest Forbes billionaire |
+|---|---|---|
+| United States | 806 | 737 |
+| Spain | 409 | 780 |
+| France | 153 | 810 |
+| Germany | 76 | 818 |
+| Italy | 26 | 893 |
+| Netherlands | 5 | 958 |
+
+The US survey, which makes an exceptional effort to include rich households, reaches the Forbes list.
+
+In the other countries there is a gap, often a very large one.
+
+And these are rich countries with good statistical agencies.
+
+In an early study of the global distribution of wealth, {cite:t}`davies2009level` found data on the distribution of wealth for only 20 countries, and had to infer it for all the others.
+
+
+## A Pareto tail
+
+To fill the gap we need a model of the upper tail of the wealth distribution.
+
+As discussed in {doc}`heavy_tails`, wealth distributions typically have [Pareto tails](https://en.wikipedia.org/wiki/Pareto_distribution), with
+
+$$
+\mathbb P\{W > x \mid W > u\} = \left( \frac{u}{x} \right)^\alpha
+\qquad (x \geq u)
+$$
+
+for some threshold $u$ and tail index $\alpha$.
+
+If $N_u$ people have wealth above $u$, then the number with wealth above any $x \geq u$ is
+
+$$
+N(x) = N_u \left( \frac{u}{x} \right)^\alpha
+$$ (eq:wt_count)
+
+This is a straight line with slope $-\alpha$ on log-log axes.
+
+Let's check whether the data look like this.
+
+The next function counts the adults in the survey with wealth above each point of a grid.
+
+```{code-cell} ipython3
+def count_above(x_grid, w, λ):
+    "Number of adults with wealth above each point of x_grid."
+    return np.array([λ[w > x].sum() for x in x_grid])
+```
+
+We plot these counts on log-log axes, together with the number of Forbes billionaires above each level of wealth.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Wealth in the survey and the Forbes list
+    name: fig:wt-counts
+---
+x_grid = np.geomspace(1e5, 2e8, 300)
+forbes_sorted = np.sort(forbes)[::-1]
+forbes_counts = np.arange(1, len(forbes) + 1)   # number at or above each value
+
+fig, ax = plt.subplots()
+ax.loglog(x_grid, count_above(x_grid, w, λ), lw=2, label='survey')
+ax.loglog(forbes_sorted, forbes_counts, 'o', ms=4, label='Forbes')
+ax.set_ylim(0.5, 3e7)
+ax.set_xlabel('net wealth (euros)')
+ax.set_ylabel('number of adults above')
+ax.legend()
+plt.show()
+```
+
+Between about 1 million and 10 million euros the survey curve is close to a straight line, as a Pareto tail would predict.
+
+Above 10 million euros it drops away sharply, reflecting the small number of rich households in the sample.
+
+To the right, after the gap, are the Forbes billionaires.
+
+### Estimating the tail index
+
+We estimate $\alpha$ from the survey by {doc}`maximum likelihood <mle_intro>`, using the observations above $u = 2$ million euros, the threshold of the tax.
+
+In {doc}`mle_intro` we found that, for observations $x_1, \ldots, x_n$ from a Pareto distribution with minimum value one, the maximum likelihood estimate is $n / \sum_i \ln x_i$.
+
+With minimum value $u$, each $x_i$ is replaced by $x_i / u$.
+
+With weights, row $i$ counts as $\lambda_i$ observations, so
+
+$$
+\hat \alpha = \frac{\sum_{i: w_i > u} \lambda_i}
+                   {\sum_{i: w_i > u} \lambda_i \ln (w_i / u)}
+$$
+
+```{code-cell} ipython3
+def tail_index(u, w, λ):
+    "Weighted maximum likelihood estimate of the Pareto tail index above u."
+    above = w > u
+    return λ[above].sum() / np.sum(λ[above] * np.log(w[above] / u))
+
+u = 2e6
+α_hat = tail_index(u, w, λ)
+N_u = λ[w > u].sum()
+print(f"α_hat = {α_hat:.2f}, N_u = {N_u:,.0f}")
+```
+
+### A test
+
+The estimate uses survey households worth at most about 100 million euros per adult.
+
+But {eq}`eq:wt_count` also makes a prediction about the number of billionaires, far beyond the survey, which we can compare with the Forbes list.
+
+```{code-cell} ipython3
+c_forbes = forbes.min()
+predicted = N_u * (u / c_forbes)**α_hat
+print(f"predicted number above {c_forbes / 1e9:.2f} billion euros: {predicted:.0f}")
+print(f"number on the Forbes list: {len(forbes)}")
+```
+
+The model predicts 83 billionaires, against 65 on the Forbes list.
+
+This is a demanding test, since almost all of the people used to fit the model are worth less than 1% as much as a billionaire.
+
+Here is the fitted line, extended across the gap.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: The fitted Pareto tail
+    name: fig:wt-fit
+---
+x_fit = np.geomspace(u, 4e10, 100)
+
+fig, ax = plt.subplots()
+ax.loglog(x_grid, count_above(x_grid, w, λ), lw=2, label='survey')
+ax.loglog(forbes_sorted, forbes_counts, 'o', ms=4, label='Forbes')
+ax.loglog(x_fit, N_u * (u / x_fit)**α_hat, 'k--', lw=2, label='fitted Pareto tail')
+ax.set_ylim(0.5, 3e7)
+ax.set_xlabel('net wealth (euros)')
+ax.set_ylabel('number of adults above')
+ax.legend()
+plt.show()
+```
+
+The line passes close to the Forbes points, slightly above them.
+
+So a single Pareto tail is broadly consistent with both sources.
+
+### Where to stop trusting the survey
+
+The figure also shows where the survey and the model part company.
+
+Let's compare the counts above a few levels of wealth.
+
+```{code-cell} ipython3
+levels = [5e6, 10e6, 20e6, 50e6]
+pd.DataFrame({'survey rows': [np.sum(w > x) for x in levels],
+              'survey count': np.round(count_above(levels, w, λ)),
+              'Pareto count': np.round(N_u * (u / np.array(levels))**α_hat)},
+             index=['above 5M', 'above 10M', 'above 20M', 'above 50M'])
+```
+
+Above 5 million euros the two agree.
+
+Above 10 million euros the survey finds less than half as many people as the model, and further up the shortfall grows rapidly.
+
+We will therefore use the survey up to $c = 5$ million euros and the Pareto tail above it.
+
+This is a judgement call, and we test it in {ref}`an exercise <wt_ex_cutoff>`.
+
+
+## Filling the gap
+
+We now estimate revenue in three pieces:
+
+1. people with wealth up to $c$, from the survey,
+2. people between $c$ and the poorest Forbes billionaire, from the Pareto tail, and
+3. the Forbes billionaires themselves, from the Forbes list.
+
+For the middle piece we use simulation.
+
+By {eq}`eq:wt_count`, the fitted tail places $N_u (u / c)^{\hat \alpha}$ people above $c$.
+
+Among people above $c$, wealth has a Pareto distribution with tail index $\hat \alpha$ and minimum value $c$.
+
+So we draw that many values from this distribution, discard those above the poorest Forbes billionaire (since the Forbes list already covers them), and add up their tax.
+
+```{code-cell} ipython3
+def revenue(α, c, tax=h, seed=1234):
+    "Revenue from the survey below c, the Pareto tail above c, and the Forbes list."
+    rng = np.random.default_rng(seed)
+    below = w <= c
+    from_survey = np.sum(λ[below] * tax(w[below]))
+
+    n = int(round(N_u * (u / c)**α))
+    draws = scipy.stats.pareto(α, scale=c).rvs(n, random_state=rng)
+    draws = draws[draws < c_forbes]
+    from_tail = tax(draws).sum()
+
+    from_forbes = tax(forbes).sum()
+    return from_survey, from_tail, from_forbes
+```
+
+```{code-cell} ipython3
+c = 5e6
+pieces = revenue(α_hat, c)
+table = pd.Series(pieces, index=['survey (up to 5M)', 'Pareto tail', 'Forbes list'])
+table['total'] = table.sum()
+(table / 1e9).round(1)     # billions of euros per year
+```
+
+The estimate is about three times the survey estimate.
+
+More than three quarters of it comes from the Pareto tail, from people that neither the survey nor the Forbes list observes.
+
+(The simulation draws about 90,000 values, so it is quick, and rerunning it with a different seed changes the total by only a few hundred million euros.)
+
+
+## How reliable is the estimate?
+
+Our estimate rests on several assumptions, and it is worth seeing how much each one matters.
+
+### The tail index
+
+The most important assumption concerns the shape of the tail.
+
+Fitting from 1 million euros instead of 2 million, for example, gives $\hat \alpha = 1.24$ instead of $1.33$, so a range of about $\pm 0.1$ is a reasonable allowance for uncertainty about $\alpha$.
+
+```{code-cell} ipython3
+α_values = [α_hat - 0.1, α_hat, α_hat + 0.1]
+totals = [sum(revenue(a, c)) / 1e9 for a in α_values]
+pd.DataFrame({'α': np.round(α_values, 2), 'revenue (billion euros)': np.round(totals, 1)})
+```
+
+A change of 0.1 in $\alpha$ changes estimated revenue by 6 to 8 billion euros.
+
+The heavier the tail (the smaller is $\alpha$), the more people and wealth the model places in the gap, and the more revenue the tax raises.
+
+### Comparison with the CGIL estimate
+
+Our central estimate of about 35 billion euros is higher than the CGIL's 26 billion euros.
+
+The CGIL estimate rests on different data and methods, and with so much revenue coming from people that no data source observes, we should not expect close agreement.
+
+What our exercise shows is that the answer depends heavily on assumptions about the top of the distribution: the survey alone gives about 12 billion euros, while combining it with the Forbes list and a Pareto tail gives about 35 billion.
+
+This is why revenue estimates for wealth taxes are so contested.
+
+### What we have left out
+
+Our estimates are *mechanical*: they assume that people do not change their behaviour in response to the tax.
+
+In practice, wealthy people may move assets abroad, move themselves abroad, or arrange their affairs so that their wealth is valued lower, and the size of these responses is a central question in the policy debate.
+
+There are also measurement issues that we have set aside, including
+
+* the equal division of household wealth among adults,
+* the difference between the survey, which measures wealth in 2022, and the Forbes list, which estimates it in April 2023, and
+* the fact that Forbes sometimes reports the wealth of a family as that of one person.
+
+Even so, the exercise illustrates a general point: by combining incomplete data sources with a well-founded assumption, we can give a disciplined answer to a question that no single data set can answer.
+
+
+## Exercises
+
+```{exercise-start}
+:label: wt_ex_zucman
+
+Under the Zucman proposal, a person with net wealth above 100 million euros pays at least 2% of their *total* wealth in tax each year.
+
+The proposal is a minimum tax: taxes that the person already pays, such as income tax, count toward the 2%.
+
+Ignore this feature and treat the proposal as a tax of 2% of total wealth on everyone worth more than 100 million euros.
+
+Compute the survey estimate, the survey plus Forbes estimate, and the estimate from `revenue`.
+
+Compare your answer with the estimate of 8.3 billion euros reported for the minimum tax by the EU Tax Observatory, in the review cited at the start of the lecture.
+```
+
+```{exercise-end}
+```
+
+```{solution-start} wt_ex_zucman
+:class: dropdown
+```
+
+Here is the tax as a function.
+
+```{code-cell} ipython3
+def zucman_tax(w):
+    "2% of total wealth for people worth more than 100 million euros."
+    w = np.asarray(w, dtype=float)
+    return 0.02 * w * (w > 100e6)
+```
+
+Now we compute the three estimates.
+
+```{code-cell} ipython3
+zs = np.sum(λ * zucman_tax(w))
+zf = zucman_tax(forbes).sum()
+zp = sum(revenue(α_hat, c, tax=zucman_tax))
+
+print(f"survey estimate: {zs / 1e9:.1f} billion euros")
+print(f"survey + Forbes: {(zs + zf) / 1e9:.1f} billion euros")
+print(f"with Pareto tail: {zp / 1e9:.1f} billion euros")
+```
+
+The survey estimate is close to zero, since the survey contains almost nobody above 100 million euros.
+
+The Forbes list gives about 4 billion euros, and the Pareto tail more than doubles this.
+
+Our estimate is above the EU Tax Observatory's 8.3 billion euros.
+
+This is what we should expect, since we have ignored the credit for taxes already paid, which reduces revenue from a minimum tax.
+
+```{solution-end}
+```
+
+```{exercise-start}
+:label: wt_ex_cutoff
+
+We used the survey up to $c = 5$ million euros and the Pareto tail above.
+
+Recompute the CGIL revenue estimate for $c$ equal to 2, 5, 10, 20 and 50 million euros, keeping $\hat \alpha$ fixed.
+
+How sensitive is the estimate to this choice, compared with its sensitivity to $\alpha$?
+
+Why is the estimate lower for $c = 50$ million euros?
+```
+
+```{exercise-end}
+```
+
+```{solution-start} wt_ex_cutoff
+:class: dropdown
+```
+
+```{code-cell} ipython3
+for c_val in [2e6, 5e6, 10e6, 20e6, 50e6]:
+    total = sum(revenue(α_hat, c_val))
+    print(f"c = {c_val / 1e6:>4.0f} million: {total / 1e9:.1f} billion euros")
+```
+
+For $c$ between 2 and 20 million euros the estimate stays between about 35 and 38 billion euros, a much narrower range than for $\alpha \pm 0.1$.
+
+With $c = 50$ million euros the estimate is lower, because we then rely on the survey between 20 and 50 million euros, where it finds far fewer people than the Pareto tail.
+
+If we trusted the survey all the way to its largest observation, the estimate would be lower still, at about 26 billion euros.
+
+So the choice of $c$ matters less than $\alpha$ within a reasonable range, but it should be made by comparing the survey with the model, not by trusting the survey wherever it has data.
+
+```{solution-end}
+```
+
+```{exercise-start}
+:label: wt_ex_forbes_alpha
+
+The Forbes list can also be used to estimate $\alpha$, by applying the maximum likelihood formula to the billionaires alone, with $u$ equal to the wealth of the poorest one.
+
+Compute this estimate.
+
+How does it compare with $\hat \alpha$ from the survey, and what does the difference suggest about the shape of the tail at the very top?
+```
+
+```{exercise-end}
+```
+
+```{solution-start} wt_ex_forbes_alpha
+:class: dropdown
+```
+
+The Forbes list has no weights, so each person counts once.
+
+```{code-cell} ipython3
+α_forbes = tail_index(c_forbes, forbes, np.ones(len(forbes)))
+print(f"tail index from the Forbes list: {α_forbes:.2f}")
+print(f"tail index from the survey: {α_hat:.2f}")
+```
+
+The estimate from the Forbes list, about 1.05, is much smaller than the estimate from the survey.
+
+This suggests that the tail is heavier among billionaires than among the merely rich.
+
+It may also reflect the small number of billionaires: with only 65 observations, the estimate is quite uncertain.
+
+Either way, it shows that a single Pareto tail is an approximation, and that the choice of data used to fit it matters.
+
+```{solution-end}
+```

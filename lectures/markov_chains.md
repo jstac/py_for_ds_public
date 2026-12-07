@@ -171,6 +171,7 @@ to quintile 3 does not depend on how it came to be in quintile 2.
 
 This is an assumption, not a fact, and {ref}`later <mc:is_markov>` we will check it against the data.
 
+(mc:simulation)=
 ### Simulation
 
 A Markov chain is easy to simulate.
@@ -411,6 +412,7 @@ This should remind you of the AR(1) model in {doc}`time_series`, where the distr
 
 As there, the limit has a special property: one more step of the chain leaves it unchanged.
 
+(mc:stationary)=
 ### Definition and computation
 
 A distribution $\psi^*$ is called stationary for $P$ if
@@ -475,6 +477,7 @@ Let's confirm with our function.
 stationary_dist(employment_matrix(α=0.3, β=0.02))
 ```
 
+(mc:irreducible)=
 ### When does convergence hold?
 
 Convergence to a unique stationary distribution does not hold for every stochastic matrix.

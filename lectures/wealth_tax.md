@@ -16,29 +16,41 @@ kernelspec:
 ```{index} single: Wealth Tax; Pareto Tails
 ```
 
-How much revenue would a tax on the wealth of the very rich raise?
+One key part of economic policy is taxation.
 
-This is a live question in many countries, and in this lecture we try to answer it for Italy.
+A recurring topic in this area is [wealth taxes](https://en.wikipedia.org/wiki/Wealth_tax) -- are they
+beneficial and how much money can they raise?
+
+Here we try to address the second question, with a focus on the data for Italy.
 
 In 2025 and 2026, a [wealth tax](https://en.wikipedia.org/wiki/Wealth_tax) was at the centre of Italian political debate.
 
-Italy's largest trade union, the [CGIL](https://en.wikipedia.org/wiki/Italian_General_Confederation_of_Labour), proposed an annual tax on individual net wealth above 2 million euros, which it estimated would raise about 26 billion euros a year.
+Italy's largest trade union, the [CGIL](https://en.wikipedia.org/wiki/Italian_General_Confederation_of_Labour),
+proposed an annual tax on individual net wealth above 2 million euros. 
 
-The leader of the main opposition party has spoken in favour of a version of the tax proposed by the economist [Gabriel Zucman](https://en.wikipedia.org/wiki/Gabriel_Zucman), which would apply only above 100 million euros.
+There has also been support for a version of the wealth tax proposed by the economist [Gabriel Zucman](https://en.wikipedia.org/wiki/Gabriel_Zucman), which would apply only above 100 million euros.
 
-How reliable are revenue estimates like these?
+One issue with these taxes is a [high degree of uncertainty](https://osservatoriocpi.unicatt.it/pubblicazioni/2026/le-proposte-di-imposta-patrimoniale-a-confronto-gettito-criticita-e-alternative.html) as to how much revenue they will generate.
 
-A [November 2026 review](https://osservatoriocpi.unicatt.it/pubblicazioni/2026/le-proposte-di-imposta-patrimoniale-a-confronto-gettito-criticita-e-alternative.html) of the Italian proposals by the Osservatorio CPI, a public finance research centre, stresses that they are highly uncertain.
+Revenue is uncertain for two main reasons.
 
-One reason is that Italy has no public register of wealth, so nobody observes the wealth of every taxpayer.
+One is that most countries do not have data on how much wealth each individual
+in their country holds -- and Italy is one such country.
 
-Instead, we have to piece together the distribution of wealth from incomplete sources.
+The other is that people may modify their behavior after such a tax is imposed
+--- for example, by reallocating wealth or relocating overseas.
 
-In this lecture we combine
+Here we focus only on the first question, trying to determine the amount of revenue
+that would be raised if people do not change their behavior.
 
-1. a household survey, which covers most of the population but misses the very rich,
-2. a list of billionaires, which covers only the very top, and
-3. an assumption, based on {doc}`heavy_tails`, about the part of the distribution that neither source covers.
+In doing so, we will piece together information on wealth from two incomplete sources:
+
+1. a household survey, which covers most of the population but misses the very rich, and
+2. a list of billionaires, which covers only the very top.
+
+To stitch this partial information together, we will use an assumption, based on
+{doc}`heavy_tails`, about the part of the distribution that neither source
+covers.
 
 As we will see, this last part turns out to be where most of the revenue comes from.
 
@@ -71,7 +83,7 @@ The marginal rate rises by 0.883 percentage points at each of the thresholds 2, 
 Here is this schedule as a Python function.
 
 ```{code-cell} ipython3
-thresholds = np.array([2e6, 5e6, 10e6])
+thresholds = np.array([2_000_000, 5_000_000, 10_000_000])
 rate_step = 0.00883
 
 def h(w):
@@ -88,8 +100,9 @@ mystnb:
   figure:
     caption: The CGIL tax schedule
     name: fig:wt-schedule
+tags: [hide-input]
 ---
-x = np.linspace(0, 15e6, 1000)
+x = np.linspace(0, 15_000_000, 1000)
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 
@@ -121,15 +134,6 @@ plt.show()
 In the left panel, the marginal rate is built from three layers of 0.883 percentage points, starting at 2, 5 and 10 million euros, and each term of the sum in `h` corresponds to one layer.
 
 The right panel shows the tax paid, which rises more steeply each time the marginal rate steps up.
-
-Let's check `h` on a few wealth levels.
-
-```{code-cell} ipython3
-for wealth in [1e6, 3e6, 20e6, 1e9]:
-    print(f"wealth {wealth:>13,.0f} euros: tax {h(wealth):>11,.0f} euros")
-```
-
-A person worth one billion euros would pay about 26 million euros a year, or 2.6% of their wealth.
 
 Total revenue is the sum of the tax over all adults in Italy.
 
@@ -166,7 +170,12 @@ We follow common practice and split household wealth equally among the adults in
 
 A couple with 6 million euros then counts as two people with 3 million each.
 
-Each row now stands for its adults, so its weight becomes the household weight times the number of adults.
+In code, we compute two arrays with one entry per surveyed household:
+
+1. `w`, the wealth of each adult in the household, which is household wealth divided by the number of adults, and
+2. `λ`, the number of adults in Italy that the household represents, which is the household weight times the number of adults.
+
+The weight is the number of Italian households that a surveyed household represents, so multiplying by the number of adults converts it into a number of adults.
 
 ```{code-cell} ipython3
 w = (shiw['net_wealth'] / shiw['adults']).to_numpy()   # wealth per adult
@@ -175,6 +184,8 @@ w = (shiw['net_wealth'] / shiw['adults']).to_numpy()   # wealth per adult
 N_adults = λ.sum()
 N_adults / 1e6     # Italian adults, in millions
 ```
+
+Summing `λ` gives the number of adults in Italy, about 49 million.
 
 (wealth_tax:survey_estimate)=
 ### The survey estimate
@@ -197,7 +208,7 @@ This is less than half the 26 billion euros that the CGIL expects.
 Let's look at how many adults the survey places in each bracket, together with the numbers of taxpayers that the CGIL gives in the Osservatorio CPI review.
 
 ```{code-cell} ipython3
-edges = [2e6, 5e6, 10e6, np.inf]
+edges = [2_000_000, 5_000_000, 10_000_000, np.inf]
 survey_counts = [λ[(w > a) & (w <= b)].sum() for a, b in zip(edges[:-1], edges[1:])]
 sample_counts = [np.sum((w > a) & (w <= b)) for a, b in zip(edges[:-1], edges[1:])]
 
@@ -342,7 +353,7 @@ mystnb:
     caption: Wealth in the survey and the Forbes list
     name: fig:wt-ccdf
 ---
-x_grid = np.geomspace(1e5, 2e8, 300)
+x_grid = np.geomspace(100_000, 200_000_000, 300)
 forbes_sorted = np.sort(forbes)[::-1]
 forbes_ccdf = np.arange(1, len(forbes) + 1) / N_adults
 
@@ -386,7 +397,7 @@ def tail_index(u, w, λ):
     above = w > u
     return λ[above].sum() / np.sum(λ[above] * np.log(w[above] / u))
 
-u = 2e6
+u = 2_000_000
 α_hat = tail_index(u, w, λ)
 F_u = weighted_ccdf([u], w, λ)[0]
 print(f"α_hat = {α_hat:.2f}, F_u = {F_u:.4f}")
@@ -424,7 +435,7 @@ mystnb:
     caption: The fitted Pareto tail
     name: fig:wt-fit
 ---
-x_fit = np.geomspace(u, 4e10, 100)
+x_fit = np.geomspace(u, 40_000_000_000, 100)
 
 fig, ax = plt.subplots()
 ax.loglog(x_grid, weighted_ccdf(x_grid, w, λ), lw=2, label='survey')
@@ -449,7 +460,7 @@ So a single Pareto tail is broadly consistent with both sources.
 To see this more concretely, let's compare, for a few levels of wealth, the number of adults that the survey places above each level with the expected number under the fitted tail.
 
 ```{code-cell} ipython3
-levels = np.array([5e6, 10e6, 20e6, 50e6])
+levels = np.array([5_000_000, 10_000_000, 20_000_000, 50_000_000])
 pd.DataFrame({'survey rows': [np.sum(w > x) for x in levels],
               'survey count': np.round(N_adults * weighted_ccdf(levels, w, λ)),
               'Pareto count': np.round(N_adults * F_u * (u / levels)**α_hat)},
@@ -500,7 +511,7 @@ def revenue(α, c, tax=h, seed=1234):
 ```
 
 ```{code-cell} ipython3
-c = 5e6
+c = 5_000_000
 pieces = revenue(α_hat, c)
 table = pd.Series(pieces, index=['survey (up to 5M)', 'Pareto tail', 'Forbes list'])
 table['total'] = table.sum()
@@ -525,7 +536,7 @@ The most important assumption concerns the shape of the tail.
 For example, here is the estimate when we fit the tail from 1 million euros instead of 2 million.
 
 ```{code-cell} ipython3
-tail_index(1e6, w, λ)
+tail_index(1_000_000, w, λ)
 ```
 
 The estimate changes from 1.33 to 1.24, so a range of about $\pm 0.1$ is a reasonable allowance for uncertainty about $\alpha$.
@@ -600,7 +611,7 @@ Here is the tax as a function.
 def zucman_tax(w):
     "2% of total wealth for people worth more than 100 million euros."
     w = np.asarray(w, dtype=float)
-    return 0.02 * w * (w > 100e6)
+    return 0.02 * w * (w > 100_000_000)
 ```
 
 Now we compute the three estimates.
@@ -646,7 +657,7 @@ Why is the estimate lower for $c = 50$ million euros?
 ```
 
 ```{code-cell} ipython3
-for c_val in [2e6, 5e6, 10e6, 20e6, 50e6]:
+for c_val in [2_000_000, 5_000_000, 10_000_000, 20_000_000, 50_000_000]:
     total = sum(revenue(α_hat, c_val))
     print(f"c = {c_val / 1e6:>4.0f} million: {total / 1e9:.1f} billion euros")
 ```

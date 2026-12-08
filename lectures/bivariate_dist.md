@@ -467,6 +467,7 @@ The histograms on the margins have the familiar bell shape, yet the joint distri
 
 The lesson is that checking each variable individually is not enough: we need to look at the joint distribution directly.
 
+(bivariate_dist:regression)=
 ## Simple regression
 
 We now turn to fitting a line through data.

@@ -845,6 +845,7 @@ What matters is that new observations keep bringing new information.
 Dependence usually reduces how much each observation brings, so more data are needed for the same accuracy, and the example above is the extreme case, where they bring none.
 ```
 
+(observed_distributions:sample_means_fail)=
 ### When sample means fail
 
 The second condition for the LLN is a finite mean.

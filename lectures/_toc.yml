@@ -1,6 +1,9 @@
 format: jb-book
 root: intro
 parts:
+- caption: Preliminaries
+  chapters:
+  - file: preliminaries
 - caption: Getting Started
   numbered: true
   chapters:

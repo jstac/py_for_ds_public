@@ -11,7 +11,7 @@ kernelspec:
   name: python3
 ---
 
-# The Toolkit: What Is Possible
+# The Toolkit
 
 In this lecture we look at the hardware that runs our code, and then take a visual tour of what Python's main libraries can do.
 

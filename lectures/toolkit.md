@@ -13,15 +13,18 @@ kernelspec:
 
 # The Toolkit
 
-In this lecture we look at the hardware that runs our code, and then take a visual tour of what Python's main libraries can do.
+In this lecture we take a quick look at 
+
+1. the hardware that runs our code, and 
+2. some of Python's main libraries for scientific computing.
 
 You do not need to memorize any of the code.
 
-The aim is to know what is possible, so that you can ask an AI for it and judge what comes back.
+The aim is to know what is possible, so that you can learn to ask an AI for it and judge what comes back.
 
 Most of the code behind the figures is hidden, and you can click to show it.
 
-In addition to what's in Anaconda, this lecture needs JAX, which we discuss below, and a library containing the trade data that we use.
+In addition to what's in Anaconda, this lecture needs JAX, which we discuss below, and a library containing trade data.
 
 ```{code-cell} ipython3
 ---
@@ -31,7 +34,7 @@ tags: [hide-output]
 !pip install quantecon_book_networks
 ```
 
-We use these imports.
+We'll use a lot of imports, since we want to showcase a large range of libraries.
 
 ```{code-cell} ipython3
 import json
@@ -77,6 +80,16 @@ Modern CPUs contain several [cores](https://en.wikipedia.org/wiki/Multi-core_pro
 Think of the CPU as a cook and memory as the kitchen counter: a bigger counter lets the cook work with more ingredients at once.
 
 Long-term storage on a disk is more like the pantry, which is much larger but slower to reach.
+
+```{figure} /_static/lecture_specific/toolkit/cpu_ram_storage.svg
+:name: cpu_ram_storage
+:width: 90%
+
+The CPU works on data held in RAM, which is small but fast to reach, while storage is large but much slower.
+Times are rough orders of magnitude.
+```
+
+The CPU cannot work on data in storage directly: the data must first be loaded into memory.
 
 Each number in a typical NumPy array takes up 8 bytes of memory, so we can estimate the memory that a data set needs.
 
@@ -130,7 +143,7 @@ They also have their own memory, so data must be moved onto them before they can
 
 ### Why this matters for AI and statistics
 
-Training and running a [neural network](https://en.wikipedia.org/wiki/Neural_network_(machine_learning)) comes down to an enormous number of matrix calculations.
+Training and running a [neural network](https://en.wikipedia.org/wiki/Neural_network_(machine_learning)) comes down to an enormous number of operations on large arrays, most of them matrix multiplications.
 
 These are exactly the calculations that accelerators are good at, which is why modern AI runs mostly on them.
 

@@ -13,3 +13,8 @@ Japan's 47 prefectures.
   prefecture from Wikipedia's "List of Japanese prefectures by population". The values sum
   to 126,146,099, which matches the Bureau's published total of 126,146 thousand. The
   individual prefecture values have not been checked against the Bureau's own tables.
+
+## Figures
+
+`cpu_ram_storage.svg` is the diagram of CPU, RAM and storage in the hardware section.
+It is drawn by `cpu_ram_storage.py`; run that script in this directory to regenerate it.

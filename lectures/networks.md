@@ -16,21 +16,31 @@ kernelspec:
 ```{index} single: Networks
 ```
 
-Many policy questions are about connections.
+Economic and social outcomes depend on connections between individuals,
+households, firms, banks, and other entities.
 
-* Banks lend to one another across borders, so the failure of one bank can spread to others: which banks matter most for financial stability?
-* Firms buy inputs from other firms, so a shock to one industry spreads along supply chains: which industries matter most?
-* Countries trade with one another, as in the {ref}`aircraft network <aircraft_network>` of {doc}`toolkit`: which countries are the hubs?
+* Banks lend to each other, so the failure of one bank can spread to others.
+* Firms buy inputs from other firms, so a shock to one industry spreads along supply chains.
+* Countries trade with one another, so growth in one country can spur growth in another.
 
-Questions like these are studied with [networks](https://en.wikipedia.org/wiki/Network_science), also called graphs.
+These interactions lead to policy-related questions:
 
-We have already met one: in {doc}`markov_chains` we drew the {ref}`poverty trap <fig:mc-trap-graph>` as a set of states joined by arrows.
+* Which banks matter most for financial stability?
+* Which kinds of firm-specific shocks pose the biggest risks?
+* Which countries are the hubs for certain industries?
+
+Questions like these are studied with [networks](https://en.wikipedia.org/wiki/Network_science).
+
+Mathematicians usually refer to these networks as *graphs*.
+
+We have already met one: in {doc}`markov_chains` we drew the {ref}`poverty trap
+<fig:mc-trap-graph>` as a set of states joined by arrows.
 
 In this lecture we
 
-1. introduce graphs, weighted graphs and their matrices,
-2. use them to describe an international credit network,
-3. measure how central each node is, using the repeated multiplication we used for Markov chains, and
+1. introduce graphs, weighted graphs, and the matrices that describe them,
+2. use them to represent an international credit network,
+3. measure how central each node is, and
 4. see how Google's PageRank ranks web pages as the stationary distribution of a Markov chain.
 
 Some of the material follows {cite:t}`sargent2024economic`, which treats economic networks in more depth.
@@ -61,19 +71,29 @@ We think of the edge $(u, v)$ as an arrow from node $u$ to node $v$.
 
 For example, the nodes might be banks, and an edge from $u$ to $v$ might mean that bank $u$ lends to bank $v$.
 
-Let's return to the economies of {doc}`markov_chains` with three states, poor, middle and rich.
+{numref}`fig:net-banks` shows a representation of such a network, with five banks and the size of each loan written on its arrow.
+
+```{figure} /_static/lecture_specific/networks/credit_flows.svg
+:name: fig:net-banks
+:width: 55%
+
+A network of credit flows across institutions
+```
+
+Here, bank 2 lends 200 to bank 3, and bank 3 lends 100 to bank 4.
+
+As another example, take the three states poor, middle and rich of the {ref}`poverty trap <mc:irreducible>` in {doc}`markov_chains`.
 
 Here the nodes are the states, and there is an edge from $u$ to $v$ if a household can move from $u$ to $v$ in one step.
 
-We consider two versions of this economy.
+We consider two economies with these states.
 
-The first is new: households can move between all three states, although not always in one step.
+1. A mobile economy, where households can move between all three states (although not always in one step).
+2. A poverty trap (previously shown in {numref}`fig:mc-trap-graph`), where the poor and the rich never leave.
 
-(We give its transition probabilities {ref}`below <net:matrices>`.)
+First we build the networks using [NetworkX](https://networkx.org/).
 
-The second is the poverty trap of {numref}`fig:mc-trap-graph`, where the poor and the rich never leave.
-
-The [NetworkX](https://networkx.org/) library represents a directed graph as a `DiGraph` object, which we can build from a list of edges.
+Adding the edges adds the nodes automatically.
 
 ```{code-cell} ipython3
 mobile = nx.DiGraph()
@@ -89,15 +109,13 @@ trap.add_edges_from([('poor', 'poor'),
                      ('rich', 'rich')])
 ```
 
-Adding the edges adds the nodes automatically.
+Let's check that the nodes were added.
 
 ```{code-cell} ipython3
 list(trap.nodes)
 ```
 
-We will draw several graphs in this lecture, so we use the following function, whose code is hidden.
-
-It leaves out arrows from a node to itself, to keep the figures readable.
+The following (hidden) function draws the graph (leaving out arrows from a node to itself, to keep the figures readable).
 
 ```{code-cell} ipython3
 :tags: [hide-input]
@@ -115,6 +133,7 @@ def draw_graph(G, pos, ax, edge_labels=None, node_size=2000):
         labels = {e: label for e, label in edge_labels.items() if e[0] != e[1]}
         nx.draw_networkx_edge_labels(G, pos, edge_labels=labels, font_size=10,
                                      connectionstyle='arc3,rad=0.15', ax=ax)
+    ax.margins(0.15)     # leave room for the nodes, which extend past pos
     ax.axis('off')
 ```
 
@@ -167,18 +186,25 @@ For example, if a network of banks is strongly connected, then losses at any ban
 
 ## Weighted graphs
 
-In many networks, what matters is not only whether two nodes are linked but how strongly.
+In many networks, what matters is not only whether two nodes are linked but also the intensity of the link.
+
+Here we explore this idea, using the notion of weighted directed graphs.
 
 ### The international credit network
 
-The following data, from the [Bank for International Settlements](https://www.bis.org/statistics/consstats.htm) by way of {cite:t}`sargent2024economic`, record the claims of banks in 16 countries on each of the others at the end of 2022, in millions of US dollars.
-
-Roughly speaking, the entry in row $i$ and column $j$ is the amount that banks headquartered in country $i$ have lent to borrowers in country $j$.
+The following data, from the [Bank for International Settlements](https://www.bis.org/statistics/consstats.htm) and also discussed in {cite:t}`sargent2024economic`, record the claims of banks in 16 countries on each of the others at the end of 2022, in millions of US dollars.
 
 ```{code-cell} ipython3
 base = ('https://raw.githubusercontent.com/QuantEcon/'
         'quantecon-book-networks/main/quantecon_book_networks/data/csv_files/')
 credit = pd.read_csv(base + 'adjacency_matrix.csv', index_col='country')
+```
+
+Roughly speaking, the entry in row $i$ and column $j$ is the amount that banks headquartered in country $i$ have lent to banks in country $j$.
+
+Here's a subset of the data:
+
+```{code-cell} ipython3
 credit.iloc[:5, :5].round(0)
 ```
 
@@ -206,21 +232,23 @@ tags: [hide-input]
 credit_graph = nx.from_pandas_adjacency(credit, create_using=nx.DiGraph)
 weights = credit.to_numpy()
 threshold = np.quantile(weights[weights > 0], 0.8)
-big_flows = [(u, v) for u, v, w in credit_graph.edges(data='weight')
-             if w > threshold]
-widths = [0.5 + 6 * credit_graph[u][v]['weight'] / weights.max()
-          for u, v in big_flows]
 sizes = 300 + 3000 * credit.sum(axis=0).to_numpy() / credit.sum(axis=0).max()
 
-pos = nx.circular_layout(credit_graph)
+def draw_credit(G, ax, rad=0.15):
+    "Draw the largest flows in G, with node sizes set by borrowing."
+    big_flows = [(u, v) for u, v, w in G.edges(data='weight') if w > threshold]
+    widths = [0.5 + 6 * G[u][v]['weight'] / weights.max() for u, v in big_flows]
+    pos = nx.circular_layout(G)
+    nx.draw_networkx_nodes(G, pos, node_size=sizes, node_color='#9ec5f4',
+                           edgecolors='black', ax=ax)
+    nx.draw_networkx_labels(G, pos, font_size=10, ax=ax)
+    nx.draw_networkx_edges(G, pos, edgelist=big_flows, width=widths,
+                           node_size=sizes, alpha=0.5, arrowsize=15,
+                           connectionstyle=f'arc3,rad={rad}', ax=ax)
+    ax.axis('off')
+
 fig, ax = plt.subplots(figsize=(8, 8))
-nx.draw_networkx_nodes(credit_graph, pos, node_size=sizes, node_color='#9ec5f4',
-                       edgecolors='black', ax=ax)
-nx.draw_networkx_labels(credit_graph, pos, font_size=10, ax=ax)
-nx.draw_networkx_edges(credit_graph, pos, edgelist=big_flows, width=widths,
-                       node_size=sizes, alpha=0.5, arrowsize=15,
-                       connectionstyle='arc3,rad=0.15', ax=ax)
-ax.axis('off')
+draw_credit(credit_graph, ax)
 plt.show()
 ```
 
@@ -239,9 +267,11 @@ To understand this network we need to know the size of each flow.
 (net:matrices)=
 ### Weighted graphs and adjacency matrices
 
+The credit network discussed above is an example of a weighted directed graph.
+
 A weighted directed graph is a directed graph in which each edge carries a positive number, called its weight.
 
-In the credit network the weights are the amounts lent.
+In the credit network example, the weights are the amounts lent.
 
 A convenient way to record a weighted graph with $n$ nodes is the [adjacency matrix](https://en.wikipedia.org/wiki/Adjacency_matrix), the $n \times n$ matrix $A$ with
 
@@ -263,7 +293,8 @@ So a Markov chain is a weighted directed graph in which the weights on the arrow
 
 {numref}`fig:mc-trap-graph` in {doc}`markov_chains` is an example.
 
-Here are the stochastic matrices of our two economies, the poverty trap from {doc}`markov_chains` and a mobile economy with the edges shown in {numref}`fig:net-two-economies`.
+(net:mobile)=
+Here are the stochastic matrices of our two economies, the mobile economy with the edges shown in {numref}`fig:net-two-economies` and the poverty trap from {doc}`markov_chains`.
 
 ```{code-cell} ipython3
 states = ['poor', 'middle', 'rich']
@@ -287,7 +318,30 @@ G['middle']['rich']                       # the edge from middle to rich
 
 Transposing the adjacency matrix reverses every arrow.
 
-For the credit network, row $i$ of the matrix shows whom country $i$ lends to, while row $i$ of its transpose shows whom country $i$ borrows from.
+{numref}`fig:net-credit-transpose` shows the credit network of {numref}`fig:net-credit` next to its transpose, drawn in the same way.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: The credit network and its transpose
+    name: fig:net-credit-transpose
+tags: [hide-input]
+---
+fig, axes = plt.subplots(1, 2, figsize=(14, 7))
+draw_credit(credit_graph, axes[0])
+# Bend the reversed arrows the other way, so that each curve keeps its place
+draw_credit(credit_graph.reverse(), axes[1], rad=-0.15)
+axes[0].set_title('lending')
+axes[1].set_title('borrowing (transpose)')
+plt.show()
+```
+
+An arrow from $i$ to $j$ now means that borrowers in country $i$ owe money to banks in country $j$, so the transposed graph is a network of liabilities.
+
+The thick arrows that pointed into the US now point out of it: the US owes large amounts to Japan, the UK and France.
+
+In the same way, row $i$ of `credit` shows whom country $i$ lends to, while row $i$ of `credit.T` shows whom it borrows from.
 
 For example, here are the largest lenders to the US.
 
@@ -311,6 +365,8 @@ $$
 
 For example, in the mobile economy a poor household cannot become rich in one step, but it can in two.
 
+To see this, recall the stochastic matrix `P_mobile` defined {ref}`above <net:mobile>`, whose entry for poor to rich is zero, and compute its square.
+
 ```{code-cell} ipython3
 pd.DataFrame(np.linalg.matrix_power(P_mobile, 2), index=states, columns=states)
 ```
@@ -333,7 +389,7 @@ A measure that assigns a number to each node, ranking how important it is, is ca
 
 The simplest measures count edges.
 
-The in-degree of a node is the number of edges pointing to it, and its out-degree is the number of edges leaving it.
+The *in-degree* of a node is the number of edges pointing to it, and its *out-degree* is the number of edges leaving it.
 
 For example, in the poverty trap the poor state has in-degree 2 and out-degree 1, since the arrow from poor to itself counts as an edge in both directions, although {numref}`fig:net-two-economies` does not draw it.
 
@@ -341,37 +397,37 @@ For example, in the poverty trap the poor state has in-degree 2 and out-degree 1
 trap.in_degree('poor'), trap.out_degree('poor')
 ```
 
-In the credit network, however, almost every country lends to and borrows from every other, so the degrees are almost all 15, the largest possible value, since each country has 15 others to link to.
+In the credit network of {numref}`fig:net-credit`, however, in-degrees and out-degrees tell us little, since almost every country lends to and borrows from every other.
+
+For a weighted graph, the natural fix is to add up the weights instead of counting edges.
+
+* The *weighted out-degree* of node $i$ is the total weight on the edges leaving it, $\sum_j a_{ij}$.
+* The *weighted in-degree* of node $j$ is the total weight on the edges pointing to it, $\sum_i a_{ij}$.
+
+In the credit network, the weighted out-degree of a country is its total lending, and its weighted in-degree is its total borrowing.
+
+Here are the five countries with the largest weighted out-degree.
 
 ```{code-cell} ipython3
-in_degree = (credit > 0).sum(axis=0)
-in_degree.value_counts()
+out_degree = credit.sum(axis=1) / 1e6     # in trillions of US dollars
+top_five = out_degree.sort_values(ascending=False).head()
+top_five.to_frame('total lending').T.round(2)
 ```
 
-Degrees tell us nothing here.
-
-The natural fix is to add up the weights instead.
-
-The weighted out-degree of country $i$ is its total lending, the sum of row $i$, and its weighted in-degree is its total borrowing, the sum of column $i$.
-
-```{code-cell} ipython3
-totals = pd.DataFrame({'total lending': credit.sum(axis=1),
-                       'total borrowing': credit.sum(axis=0)})
-shares = totals / totals.sum()
-shares.sort_values('total lending', ascending=False).head().round(3)
-```
-
-(We divide by the column totals, so that each column gives shares.)
-
-Japan is the largest lender and the US by far the largest borrower.
+Japan is the largest lender, followed by the UK, France and the US.
 
 ### A recursive measure
 
 Total lending treats all borrowers alike.
 
-But lending to a country that itself lends a great deal is different from lending to one that does not, since funds and shocks passed to the first spread further through the network.
+But suppose now that we care about potential instability of the credit network.
 
-This suggests a recursive definition: a country is an important lender if it lends heavily to countries that are themselves important lenders.
+From this perspective, lending to a country that itself lends a great deal is different from lending to one that does not.
+
+Presumably, lending to a country that also lends large amounts is more risky when bad shocks hit the network.
+
+This suggests a recursive definition: a country is an important lender if it
+lends heavily to countries that are themselves important lenders.
 
 In symbols, the centrality $e_i$ of country $i$ should be proportional to
 
@@ -388,7 +444,7 @@ This definition is circular, since $e$ appears on both sides, but we can solve i
 3. Divide by the sum, so that the elements of $e$ sum to one.
 4. Repeat steps 2 and 3 until $e$ stops changing.
 
-After one step, $e_i$ is country $i$'s share of total lending, the first column of the table of shares above.
+After one step, $e$ is the vector of weighted out-degrees, divided by its sum, so $e_i$ is country $i$'s share of total lending.
 
 After two steps, each loan is weighted by the borrower's own total lending, and so on.
 
@@ -485,7 +541,10 @@ When you search the web, the search engine must decide which of many matching pa
 
 In the late 1990s, the founders of Google proposed ranking pages by their position in the network of links between them {cite}`brin1998anatomy`.
 
-The web is a directed graph, with an edge from page $i$ to page $j$ when $i$ links to $j$.
+The idea was that highly ranked pages are the most important, and should be
+shown first.
+
+Think of the web as a directed graph, with an edge from page $i$ to page $j$ when $i$ links to $j$.
 
 A simple ranking would use in-degree, the number of links to a page.
 

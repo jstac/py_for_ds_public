@@ -1,0 +1,22 @@
+% Five banks and the loans between them, from Sargent and Stachurski,
+% Economic Networks (CUP 2024), figure "A network of credit flows across institutions".
+\documentclass[tikz, border=4pt]{standalone}
+\begin{document}
+\begin{tikzpicture}
+  \node[circle, draw] (1) at (2.5, 3) {1};
+  \node[circle, draw] (2) at (-1, 2) {2};
+  \node[circle, draw] (3) at (-2, -0.5) {3};
+  \node[circle, draw] (4) at (1.5, -1) {4};
+  \node[circle, draw] (5) at (3.5, 0) {5};
+  \draw[->, thick, black]
+  (1) edge [bend left=20, below] node {$100$} (2)
+  (2) edge [bend left=20, above] node {$50$} (1)
+  (2) edge [bend right=20, left] node {$200$} (3)
+  (3) edge [bend right=20, below] node {$100$} (4)
+  (4) edge [bend right=20, right] node {$500$} (2)
+  (5) edge [bend right=20, below left] node {$250$} (3)
+  (5) edge [bend left=30, below] node {$300$} (4)
+  (4) edge [bend left=30, below] node {$50$} (5)
+  (5) edge [bend right=30, right] node {$150$} (1);
+\end{tikzpicture}
+\end{document}

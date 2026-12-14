@@ -3,7 +3,7 @@
 The lecture reads every file from a URL. The copies here are backups, in case a source
 changes or disappears.
 
-All three files come from the data folder of QuantEcon's `quantecon-book-networks`
+The three CSV files come from the data folder of QuantEcon's `quantecon-book-networks`
 package, which accompanies *Economic Networks: Theory and Computation* (Sargent and
 Stachurski, 2024). The repository is licensed under the MIT license.
 
@@ -25,3 +25,12 @@ use table, row $i$, column $j$ is the value of commodity group $i$ used as an in
 industry $j$, in millions of US dollars; missing entries are written `---`. The lecture
 treats commodity group $i$ as the output of industry $i$. The make table
 supplies total industry output, in the column `Total Industry Output`.
+
+## Figures
+
+`credit_flows.svg` is the network of five banks in the section on graphs. It is the
+figure "A network of credit flows across institutions" from chapter 1 of *Economic
+Networks*, and `credit_flows.tex` wraps the book's TikZ source
+(`tikz/network_liabfin.tex`) in a standalone document. To regenerate it, run
+`xelatex credit_flows.tex` in this directory, then
+`pdftocairo -svg credit_flows.pdf credit_flows.svg`.

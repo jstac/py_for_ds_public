@@ -33,20 +33,21 @@ For example, consider two societies with the same Gini coefficient:
 
 Such variations in [social mobility](https://en.wikipedia.org/wiki/Social_mobility) impact welfare and society.
 
-For example, it affects attitudes to redistribution and taxation, as well as our sense of how much opportunity an economy offers. 
+For example, it affects attitudes to education and savings, as well as our sense of how much opportunity an economy offers. 
 
 Often parents will work and save hard if they believe it will create good opportunities for their children.
 
-One standard tool for studying mobility is [Markov
-chains](https://en.wikipedia.org/wiki/Markov_chain), which model a variable that
+One standard tool for studying mobility is [Markov chains](https://en.wikipedia.org/wiki/Markov_chain), which model a variable that
 moves between a finite number of states over time.
+
+Markov chains are also important for time series analysis and many other fields.
 
 In this lecture we
 
 1. look at data on wealth mobility in the US,
 2. introduce Markov chains and study how distributions evolve under them,
 3. return to the law of large numbers without independence, first met in {doc}`time_series`, and
-4. measure mobility, and ask what the data say about it.
+4. discuss how to measure mobility. 
 
 We use the following imports.
 
@@ -84,7 +85,11 @@ P = [[0.70, 0.23, 0.05, 0.02, 0.00],
 
 Row $i$ corresponds to the starting quintile and column $j$ to the ending quintile, with quintile 1 the poorest.
 
-For example, the first row says that a household in the poorest quintile in 1984 had a 70% chance of still being there in 1989, a 23% chance of moving up one quintile, and essentially no chance of reaching the top.
+For example, the first row says that a household in the poorest quintile in 1984 had 
+
+* a 70% chance of still being there in 1989,
+* a 23% chance of moving up one quintile, and 
+* essentially no chance of reaching the top.
 
 The figures are published rounded to two decimal places, so the rows do not quite sum to one.
 

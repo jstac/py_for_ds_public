@@ -80,6 +80,26 @@ ax.set_ylabel('density')
 plt.show()
 ```
 
+The Seaborn library provides an alternative, which outlines each bar so that the bins are easier to see.
+
+```{code-cell} ipython3
+---
+mystnb:
+  figure:
+    caption: Histogram of house prices using Seaborn
+    name: fig:price-hist-sns
+---
+fig, ax = plt.subplots()
+sns.histplot(price, bins=50, stat='density', ax=ax)
+ax.set_xlabel('sale price (US$)')
+ax.set_ylabel('density')
+plt.show()
+```
+
+The bars are the same as before, since we use the same data and the same number of bins.
+
+We use Seaborn for the remaining histograms in this lecture.
+
 The data have a long right tail: a small number of houses sell for far more than the typical price.
 
 Data like this often look more symmetric after taking logarithms:
@@ -94,7 +114,7 @@ mystnb:
 log_price = np.log(price)
 
 fig, ax = plt.subplots()
-ax.hist(log_price, bins=50, density=True)
+sns.histplot(log_price, bins=50, stat='density', ax=ax)
 ax.set_xlabel('log of sale price')
 ax.set_ylabel('density')
 plt.show()
@@ -112,7 +132,6 @@ gdp.head()
 
 Here are histograms of GDP and of its logarithm, showing the number of countries in each bin.
 
-We use base 10 logarithms, so each unit on the horizontal axis of the right-hand panel is a factor of ten.
 
 ```{code-cell} ipython3
 ---
@@ -121,18 +140,17 @@ mystnb:
     caption: GDP by country, 2025
     name: fig:gdp-hist
 ---
-log_gdp = np.log10(gdp['gdp_usd'])
+log_gdp = np.log(gdp['gdp_usd'])
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-axes[0].hist(gdp['gdp_usd'] / 1e12, bins=50)
+sns.histplot(gdp['gdp_usd'] / 1e12, bins=50, ax=axes[0])
 axes[0].set_xlabel('GDP (trillions of US$)')
 axes[0].set_ylabel('number of countries')
-axes[1].hist(log_gdp, bins=25)
-axes[1].set_xlabel('log10 of GDP (US$)')
+sns.histplot(log_gdp, bins=25, ax=axes[1])
+axes[1].set_xlabel('log of GDP (US$)')
+axes[1].set_ylabel('')
 plt.show()
 ```
-
-The United States and China, at about 31 and 20 trillion dollars, are so much larger than the rest that they stretch the horizontal axis, and 161 of the 186 countries fall in the first bin.
 
 The right tail is even longer than for house prices.
 
@@ -263,17 +281,9 @@ For the log prices, the numbers match the more symmetric histogram.
 scipy.stats.skew(log_price), scipy.stats.kurtosis(log_price)
 ```
 
-The skewness is now almost exactly zero.
+The skewness is now close to zero.
 
-In other words, the *logarithm* of the sale price looks far more symmetric than the sale price itself, as it would if prices were lognormal.
-
-The GDP data are more extreme still, with skewness close to zero only after taking logs.
-
-```{code-cell} ipython3
-scipy.stats.skew(gdp['gdp_usd']), scipy.stats.skew(log_gdp)
-```
-
-Our last example runs in the opposite direction.
+Let's look at an example with a different kind of tail.
 
 The next cell reads the number of deaths in Japan in 2023 at each single year of age, from the [World Population Prospects](https://population.un.org/wpp/) of the United Nations.
 
@@ -300,7 +310,7 @@ ax.set_ylabel('deaths (thousands)')
 plt.show()
 ```
 
-Deaths cluster at high ages, with a long tail running down towards zero --- the mirror image of the house price data.
+Deaths cluster at high ages, with a long tail running down towards zero.
 
 The last bar is taller than its neighbors because it is recorded as "100 and over", so it counts every death above age 100, not just deaths at age 100.
 
@@ -329,11 +339,12 @@ Now the skewness is large and *negative*, matching the long left tail in the bar
 (observed_distributions:quantiles)=
 ### Sample quantiles
 
-Not every useful summary statistic is a moment.
+If we sort the observations from smallest to largest, then the *sample
+$\tau$-quantile* is the smallest value below which a fraction $\tau$ of the observations
+fall.
 
-If we sort the observations from smallest to largest, then the sample $\tau$-quantile is the value below which a fraction $\tau$ of the observations fall.
-
-The 0.5 quantile is the [sample median](https://en.wikipedia.org/wiki/Median#Finite_set_of_numbers) and the 0.25 and 0.75 quantiles are the first and third [sample quartiles](https://en.wikipedia.org/wiki/Quartile).
+* The 0.5 quantile is the [sample median](https://en.wikipedia.org/wiki/Median#Finite_set_of_numbers). 
+* The 0.25 and 0.75 quantiles are called the first and third [sample quartiles](https://en.wikipedia.org/wiki/Quartile).
 
 Here are these values for the income data:
 
@@ -408,7 +419,7 @@ For this reason the survey deliberately includes more wealthy households than a 
 Each wealthy household in the sample therefore represents fewer households in the population, and so has a smaller weight.
 ```
 
-If row $i$ has net worth $x_i$ and weight $w_i$, then the weighted mean is
+If row $i$ has net worth $x_i$ and weight $w_i$, then the *weighted mean* is
 
 $$
 \bar x_w = \frac{\sum_{i=1}^n w_i x_i}{\sum_{i=1}^n w_i}
@@ -418,15 +429,18 @@ If the weights were whole numbers, this would be the ordinary mean of a data set
 
 Equivalently, it is the mean of the distribution that puts probability $w_i / \sum_j w_j$ on $x_i$, in place of the equal probabilities $1/n$ behind the sample mean.
 
-For the weighted median, we sort the rows so that $x_{(1)} \leq x_{(2)} \leq \cdots \leq x_{(n)}$, keeping each weight with its row, and write $w_{(j)}$ for the weight of the row with value $x_{(j)}$.
+For the *weighted median*, we 
 
-The weighted median is $x_{(k)}$, where $k$ is the smallest index such that
+1. sort the rows so that $x_{(1)} \leq x_{(2)} \leq \cdots \leq x_{(n)}$, 
+2. write $w_{(j)}$ for the weight of the row with value $x_{(j)}$, and
+3. report the value $x_{(k)}$, where $k$ is the smallest integer such that
 
 $$
 \sum_{j=1}^k w_{(j)} \geq \frac{1}{2} \sum_{j=1}^n w_j
 $$
 
-In other words, it is the smallest value such that at least half of all households, counted by weight, have net worth at or below it.
+In other words, the weighted median is the smallest value such that at least
+half of all households, counted by weight, have net worth at or below it.
 
 In the next cell, NumPy's `average` computes the weighted mean, and the function `weighted_median` implements this rule.
 
@@ -450,15 +464,12 @@ Mean wealth is more than five times median wealth.
 
 So the "average" household is much wealthier than a typical one, and a policy discussion needs to be clear about which it means.
 
-The true gap is a little larger still, because the survey leaves out the very richest households, such as the [Forbes 400](https://en.wikipedia.org/wiki/Forbes_400), a point we return to in {doc}`wealth_tax`.
-
-Similar gaps appear across countries, as this [ranking by average and median wealth](https://www.visualcapitalist.com/ranked-the-richest-countries-by-average-and-median-wealth/) shows.
 
 ## More ways to visualize data
 
 Histograms are not the only way to look at a data set.
 
-Here are four more, each suited to a different purpose.
+Let's look at some more, each suited to a different purpose.
 
 (observed_distributions:ecdf)=
 ### Empirical cumulative distribution functions
@@ -473,7 +484,7 @@ $$
 F_n(x) = \frac{1}{n} \sum_{i=1}^n \mathbb 1 \{x_i \leq x\}
 $$
 
-In words, $F_n(x)$ is just the fraction of observations that are less than or equal to $x$.
+In words, $F_n(x)$ is the fraction of observations that are less than or equal to $x$.
 
 The ECDF is a step function that jumps up by $1/n$ at each observation.
 
@@ -494,7 +505,9 @@ Unlike a histogram, the ECDF requires no choice of bin width --- it uses the dat
 
 This makes it a good tool for comparing a data set with a probability distribution, since we can simply plot the two curves on the same axes.
 
-Let's compare the log prices with the CDF of the normal distribution that has the same mean and standard deviation.
+As an example, let's compare the log prices 
+from {numref}`fig:log-price-hist`
+with the CDF of the normal distribution that has the same mean and standard deviation.
 
 ```{code-cell} ipython3
 ---
@@ -550,7 +563,7 @@ x_grid = np.linspace(-6, 10, 400)
 fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 4))
 
 ax = axes[0]
-ax.hist(points, bins=np.arange(-4, 9, 2), density=True, alpha=0.5)
+sns.histplot(points, bins=np.arange(-4, 9, 2), stat='density', alpha=0.5, ax=ax)
 ax.set_title('histogram')
 
 ax = axes[1]
@@ -593,25 +606,6 @@ A larger bandwidth gives a smoother curve.
 
 A suitable bandwidth is neither too wiggly, chasing individual observations, nor too smooth, hiding real features of the data.
 
-Since a KDE is a smoothed histogram, it is often helpful to show the two together.
-
-```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: KDE and histogram of log prices
-    name: fig:log-price-kde
----
-fig, ax = plt.subplots()
-ax.hist(log_price, bins=50, density=True, alpha=0.25, color='C0')
-sns.kdeplot(log_price, ax=ax, color='C0', lw=2)
-ax.set_xlabel('log of sale price')
-ax.set_ylabel('density')
-plt.show()
-```
-
-The KDE traces out the shape of the histogram while smoothing away the bin-to-bin variation.
-
 ### Box-and-whisker plots
 
 A [box-and-whisker plot](https://en.wikipedia.org/wiki/Box_plot) (or box plot) summarizes a distribution using the {ref}`sample quantiles <observed_distributions:quantiles>` discussed above.
@@ -649,13 +643,14 @@ ax.set_ylabel('sale price (US$)')
 plt.show()
 ```
 
-The figure carries a warning about reading too much into group averages.
 
-Houses with four bedrooms do sell for more than houses with three, but one-bedroom houses have a *higher* median price than two-bedroom houses.
+Somewhat surprisingly, the number of bedrooms tells us relatively little about the price of a house.
 
-Moreover, the spread within every group is far larger than the differences across groups.
+While houses with four bedrooms tend to sell for more than houses with three,
+one-bedroom houses have a higher median price than two-bedroom houses.
 
-Evidently the number of bedrooms tells us relatively little about the price of a house.
+Moreover, the spread within every group is larger than the differences across groups.
+
 
 ### Violin plots
 
@@ -1049,66 +1044,11 @@ fits = {'normal': fit_normal(price),
         'gamma': fit_gamma(price)}
 ```
 
-The next function plots a fitted density against a histogram of the prices.
-
-```{code-cell} ipython3
-x_grid = np.linspace(0, price.max(), 400)
-
-def plot_fit(u, ax):
-    "Plot the density of u against a histogram of the house prices."
-    ax.hist(price, bins=50, density=True, alpha=0.25, color='C0')
-    ax.plot(x_grid, u.pdf(x_grid), lw=2, color='C1')
-    ax.set_xlabel('sale price (US$)')
-    ax.set_ylabel('density')
-```
-
-Here is the fitted normal distribution.
-
-```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House prices and a fitted normal density
-    name: fig:price-normal-fit
----
-fig, ax = plt.subplots()
-plot_fit(fits['normal'], ax)
-plt.show()
-```
-
-Here is the fitted lognormal distribution.
-
-```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House prices and a fitted lognormal density
-    name: fig:price-lognormal-fit
----
-fig, ax = plt.subplots()
-plot_fit(fits['lognormal'], ax)
-plt.show()
-```
-
-And here is the fitted gamma distribution.
-
-```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House prices and a fitted gamma density
-    name: fig:price-gamma-fit
----
-fig, ax = plt.subplots()
-plot_fit(fits['gamma'], ax)
-plt.show()
-```
-
 Each fitted distribution has the same mean and variance as the data, since that is how the method of moments chose its parameters.
 
 Before we choose among them, we need a way to judge how well a fitted distribution describes the data.
 
-(For example, how well does the fitted gamma distribution in {numref}`fig:price-gamma-fit` match the observed distribution of prices?)
+(For example, how well does the fitted gamma distribution match the observed distribution of prices?)
 
 There are many ways to do this, some of which are quite sophisticated.
 
@@ -1312,7 +1252,7 @@ qq_plot(log_gdp, fit_normal(log_gdp), ax)
 plt.show()
 ```
 
-The points lie close to the line throughout, consistent with the sample skewness of almost zero that we found for log GDP.
+The points lie close to the line throughout, consistent with the near symmetry of the histogram.
 
 In other words, GDP across countries is roughly lognormal.
 
@@ -1337,8 +1277,10 @@ mystnb:
     caption: Three fitted densities for house prices
     name: fig:price-densities
 ---
+x_grid = np.linspace(0, price.max(), 400)
+
 fig, ax = plt.subplots()
-ax.hist(price, bins=50, density=True, alpha=0.25, color='C0')
+sns.histplot(price, bins=50, stat='density', alpha=0.25, color='C0', ax=ax)
 for label, u in fits.items():
     ax.plot(x_grid, u.pdf(x_grid), lw=2, alpha=0.8, label=label)
 ax.set_xlabel('sale price (US$)')
@@ -1389,63 +1331,6 @@ Second, a plot like this can show that one class does better in the tails while 
 Third, the winner is only the best of the candidates we happened to try.
 
 Nothing here tells us that the winning class is a good description of the data --- only that it is better than the alternatives.
-
-### Application: asset returns
-
-As a second application, let's see how the normal distribution fares with data that take both signs, so that classes on $(0, \infty)$ are not available.
-
-We look at the monthly return on Amazon shares from January 2000 to December 2023, measured as the percent change in the share price over each month, using closing prices from [Yahoo Finance](https://finance.yahoo.com/quote/AMZN/history/) that are adjusted for stock splits.
-
-```{code-cell} ipython3
-base = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
-url = base + '_static/lecture_specific/observed_distributions/amazon_monthly_close.csv'
-prices = pd.read_csv(url, index_col='date', parse_dates=True)['close']
-returns = prices.pct_change().dropna() * 100
-```
-
-Here is a histogram of the returns, along with a fitted normal density.
-
-```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Amazon returns and a fitted normal
-    name: fig:amazon-normal-fit
----
-u = fit_normal(returns)
-x_grid = np.linspace(returns.min(), returns.max(), 200)
-
-fig, ax = plt.subplots()
-ax.hist(returns, density=True, bins=40, alpha=0.5)
-ax.plot(x_grid, u.pdf(x_grid), lw=2)
-ax.set_xlabel('monthly return (percent change)')
-ax.set_ylabel('density')
-plt.show()
-```
-
-The match is not bad but also not very good.
-
-The Q-Q plot shows what is going on.
-
-```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Amazon returns against a fitted normal
-    name: fig:qq-returns
----
-fig, ax = plt.subplots()
-qq_plot(returns, u, ax)
-plt.show()
-```
-
-The points form an S-shape: the smallest returns are more negative than the fitted normal predicts, and the largest are more positive.
-
-In other words, both tails of the data are heavier than the normal distribution allows.
-
-The failure is in the tails, and the tails are precisely what a study of asset returns cares about, since they contain the large losses.
-
-The Q-Q plot also suggests a remedy, which is to try a class with heavier tails, as we do in {doc}`heavy_tails`, using the method of {doc}`mle_intro`.
 
 ## Exercises
 

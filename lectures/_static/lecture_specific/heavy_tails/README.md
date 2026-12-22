@@ -5,10 +5,21 @@ changes or disappears.
 
 ## Files published with this book
 
-The lecture reads these from this repository on GitHub. Both come from the World Bank's
-World Development Indicators (database last updated 11 November 2026) and are licensed
-under CC BY 4.0. Regional and income-group aggregates were removed, using the region field
-of https://api.worldbank.org/v2/country. Country names and codes are the World Bank's own.
+The lecture reads these from this repository on GitHub.
+
+`amazon_monthly_close.csv` holds the monthly closing price of Amazon shares (AMZN), in
+US dollars, from January 2000 to December 2023, one row per month.
+
+- **Source:** Yahoo Finance, retrieved 10 November 2026 with `yfinance` 1.8.0 via
+  `yf.download('AMZN', '2000-1-1', '2024-1-1', interval='1mo')`, column `Close`.
+- **Changes:** prices are adjusted for stock splits (yfinance's default `auto_adjust=True`)
+  and rounded to six decimal places. Stored here because the lecture should not depend on
+  a live download from Yahoo Finance.
+
+The other two files come from the World Bank's World Development Indicators (database
+last updated 11 November 2026) and are licensed under CC BY 4.0. Regional and
+income-group aggregates were removed, using the region field of
+https://api.worldbank.org/v2/country. Country names and codes are the World Bank's own.
 
 `gdp_per_capita_2024.csv` holds GDP per capita in current US dollars for 2024, one row per
 economy.
@@ -39,5 +50,4 @@ each has a manifest recording its provenance: `forbes-global2000.csv`, `cities_u
 not allow redistribution, or are unknown, so the backups are kept in the course's private
 repository rather than here.
 
-The daily Nikkei 225 returns are read from FRED, as in the time series lecture, and the
-monthly Amazon prices from the data of the observed distributions lecture.
+The daily Nikkei 225 returns are read from FRED, as in the time series lecture.

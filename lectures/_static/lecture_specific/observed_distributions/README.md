@@ -5,7 +5,7 @@ changes or disappears.
 
 ## Files published with this book
 
-The lecture reads these from this repository on GitHub.
+The lecture reads this from this repository on GitHub.
 
 `gdp_by_country_2025.csv` holds GDP in current US dollars for 2025, one row per country.
 
@@ -18,15 +18,6 @@ The lecture reads these from this repository on GitHub.
   names and codes are the World Bank's own.
 - **Gaps:** 31 economies had no 2025 value at retrieval, mostly small territories but
   also Afghanistan, Cuba and Eritrea.
-
-`amazon_monthly_close.csv` holds the monthly closing price of Amazon shares (AMZN), in
-US dollars, from January 2000 to December 2023, one row per month.
-
-- **Source:** Yahoo Finance, retrieved 10 November 2026 with `yfinance` 1.8.0 via
-  `yf.download('AMZN', '2000-1-1', '2024-1-1', interval='1mo')`, column `Close`.
-- **Changes:** prices are adjusted for stock splits (yfinance's default `auto_adjust=True`)
-  and rounded to six decimal places. Stored here because the lecture should not depend on
-  a live download from Yahoo Finance.
 
 ## Files from QuantEcon's data repository
 

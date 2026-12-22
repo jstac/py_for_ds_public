@@ -119,9 +119,7 @@ This was pointed out long ago by {cite:t}`mandelbrot1963variation`, and it holds
 
 ### A distribution with heavier tails
 
-At the end of {doc}`observed_distributions`, a {ref}`Q-Q plot <observed_distributions:qq>` showed that monthly returns on Amazon shares have heavier tails than the normal distribution.
-
-We suggested a remedy: fit a class of distributions with heavier tails, using the method of {doc}`mle_intro`.
+One remedy is to fit a class of distributions with heavier tails, using the method of {doc}`mle_intro`.
 
 A common choice is the [Student's t distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
 
@@ -156,11 +154,13 @@ plt.show()
 
 Near the center the three densities are similar, but far from the center the t densities are many orders of magnitude larger than the normal one.
 
-Let's read the Amazon returns again.
+Let's fit both distributions to the monthly return on Amazon shares from January 2000 to December 2023.
+
+The return is the percent change in the share price over each month, using closing prices from [Yahoo Finance](https://finance.yahoo.com/quote/AMZN/history/) that are adjusted for stock splits.
 
 ```{code-cell} ipython3
 book_data = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/_static/lecture_specific/'
-url = book_data + 'observed_distributions/amazon_monthly_close.csv'
+url = book_data + 'heavy_tails/amazon_monthly_close.csv'
 amazon_prices = pd.read_csv(url, index_col='date', parse_dates=True)['close']
 returns = amazon_prices.pct_change().dropna() * 100
 ```
@@ -179,7 +179,7 @@ For comparison, we also fit a normal distribution, whose maximum likelihood esti
 normal_fit = scipy.stats.norm(returns.mean(), returns.std())
 ```
 
-Here is the Q-Q plot function from {doc}`observed_distributions`.
+To judge the two fits, we use the {ref}`Q-Q plot <observed_distributions:qq>` function from {doc}`observed_distributions`.
 
 ```{code-cell} ipython3
 def qq_plot(sample, u, ax):
@@ -210,6 +210,10 @@ for ax, u, title in zip(axes, (normal_fit, t_fit), ('normal', 't')):
 plt.tight_layout()
 plt.show()
 ```
+
+In the normal panel the points form an S-shape: the smallest returns are more negative than the fitted normal predicts, and the largest are more positive.
+
+In other words, both tails of the data are heavier than the normal distribution allows.
 
 The t distribution fits better: the S-shape has gone, and most points lie close to the line.
 

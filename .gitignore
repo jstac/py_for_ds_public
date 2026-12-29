@@ -1,4 +1,7 @@
 _build/
+.venv/
+.mystmd/
+lectures/exports/
 .ipynb_checkpoints/
 __pycache__/
 .DS_Store

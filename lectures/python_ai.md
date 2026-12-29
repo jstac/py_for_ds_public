@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 2.%s
+exports:
+  - id: python_ai-notebook
+    format: ipynb
+    output: exports/python_ai.ipynb
+downloads:
+  - id: python_ai-notebook
+    title: Notebook (ipynb)
 ---
 
 # Reading Python and Directing AI
@@ -561,7 +570,7 @@ If you do not have one, the course's free fallback is the AI built into Colab.
 
 In class we will briefly demonstrate Claude and the AI in Colab.
 
-Before using any of them, read the {ref}`discussion of confidentiality <overview:confidentiality>` in {doc}`overview`.
+Before using any of them, read the {ref}`discussion of confidentiality <overview:confidentiality>` in [](overview.md).
 
 ### A basic workflow
 
@@ -617,7 +626,7 @@ No error message can tell you which one you wanted, since that depends on the pu
 
 This is why you need to state your question precisely, and to understand what the code computes.
 
-We return to this kind of silent failure in {doc}`working_with_data`.
+We return to this kind of silent failure in [](working_with_data.md).
 
 ```{exercise-start}
 :label: pai_ex5

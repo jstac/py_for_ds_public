@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 14.%s
+exports:
+  - id: networks-notebook
+    format: ipynb
+    output: exports/networks.ipynb
+downloads:
+  - id: networks-notebook
+    title: Notebook (ipynb)
 ---
 
 # Networks
@@ -33,8 +42,7 @@ Questions like these are studied with [networks](https://en.wikipedia.org/wiki/N
 
 Mathematicians usually refer to these networks as *graphs*.
 
-We have already met one: in {doc}`markov_chains` we drew the {ref}`poverty trap
-<fig:mc-trap-graph>` as a set of states joined by arrows.
+We have already met one: in [](markov_chains.md) we drew the {ref}`poverty trap <fig:mc-trap-graph>` as a set of states joined by arrows.
 
 In this lecture we
 
@@ -82,7 +90,7 @@ A network of credit flows across institutions
 
 Here, bank 2 lends 200 to bank 3, and bank 3 lends 100 to bank 4.
 
-As another example, take the three states poor, middle and rich of the {ref}`poverty trap <mc:irreducible>` in {doc}`markov_chains`.
+As another example, take the three states poor, middle and rich of the {ref}`poverty trap <mc:irreducible>` in [](markov_chains.md).
 
 Here the nodes are the states, and there is an edge from $u$ to $v$ if a household can move from $u$ to $v$ in one step.
 
@@ -140,12 +148,8 @@ def draw_graph(G, pos, ax, edge_labels=None, node_size=2000):
 Here are the two graphs.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Two economies with three states
-    name: fig:net-two-economies
----
+:label: fig:net-two-economies
+:caption: Two economies with three states
 pos = {'poor': (0, 0), 'middle': (1, 0.8), 'rich': (2, 0)}
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -166,7 +170,7 @@ Node $v$ is said to be accessible from node $u$ if we can get from $u$ to $v$ by
 
 A directed graph is called [strongly connected](https://en.wikipedia.org/wiki/Strongly_connected_component) if every node is accessible from every other node.
 
-When the graph comes from a Markov chain, as here, being strongly connected is the same as being {ref}`irreducible <mc:irreducible>` in the sense of {doc}`markov_chains`.
+When the graph comes from a Markov chain, as here, being strongly connected is the same as being {ref}`irreducible <mc:irreducible>` in the sense of [](markov_chains.md).
 
 NetworkX can check both properties.
 
@@ -222,13 +226,9 @@ To keep the figure readable, we show only the largest 20% of the flows, with arr
 Node sizes are proportional to total borrowing.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: International credit network, 2022
-    name: fig:net-credit
-tags: [hide-input]
----
+:label: fig:net-credit
+:caption: International credit network, 2022
+:tags: [hide-input]
 credit_graph = nx.from_pandas_adjacency(credit, create_using=nx.DiGraph)
 weights = credit.to_numpy()
 threshold = np.quantile(weights[weights > 0], 0.8)
@@ -291,10 +291,10 @@ In particular, a stochastic matrix $P$ defines a weighted graph whose nodes are 
 
 So a Markov chain is a weighted directed graph in which the weights on the arrows leaving each node sum to one.
 
-{numref}`fig:mc-trap-graph` in {doc}`markov_chains` is an example.
+{numref}`fig:mc-trap-graph` in [](markov_chains.md) is an example.
 
 (net:mobile)=
-Here are the stochastic matrices of our two economies, the mobile economy with the edges shown in {numref}`fig:net-two-economies` and the poverty trap from {doc}`markov_chains`.
+Here are the stochastic matrices of our two economies, the mobile economy with the edges shown in {numref}`fig:net-two-economies` and the poverty trap from [](markov_chains.md).
 
 ```{code-cell} ipython3
 states = ['poor', 'middle', 'rich']
@@ -321,13 +321,9 @@ Transposing the adjacency matrix reverses every arrow.
 {numref}`fig:net-credit-transpose` shows the credit network of {numref}`fig:net-credit` next to its transpose, drawn in the same way.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The credit network and its transpose
-    name: fig:net-credit-transpose
-tags: [hide-input]
----
+:label: fig:net-credit-transpose
+:caption: The credit network and its transpose
+:tags: [hide-input]
 fig, axes = plt.subplots(1, 2, figsize=(14, 7))
 draw_credit(credit_graph, axes[0])
 # Bend the reversed arrows the other way, so that each curve keeps its place
@@ -437,7 +433,7 @@ $$
 
 the amounts that $i$ lends, weighted by the centrality of the borrowers.
 
-This definition is circular, since $e$ appears on both sides, but we can solve it by repetition, just as we {ref}`computed stationary distributions <mc:stationary>` in {doc}`markov_chains`.
+This definition is circular, since $e$ appears on both sides, but we can solve it by repetition, just as we {ref}`computed stationary distributions <mc:stationary>` in [](markov_chains.md).
 
 1. Start with $e = (1, \ldots, 1)$, giving every country the same centrality.
 2. Replace $e$ by $A e$, whose $i$-th element is $\sum_j a_{ij} e_j$.
@@ -501,12 +497,8 @@ A country then has high centrality if it borrows heavily from countries that the
 Centrality computed from $A$ is called hub centrality, and centrality computed from $A^\top$ is called authority centrality.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Hub and authority centrality in the credit network
-    name: fig:net-hub-authority
----
+:label: fig:net-hub-authority
+:caption: Hub and authority centrality in the credit network
 measures = {'hub (lending)': centrality(A),
             'authority (borrowing)': centrality(A.T)}
 
@@ -525,7 +517,7 @@ plt.show()
 
 As a borrower, the US dominates, reflecting the central role of the US dollar and US financial markets.
 
-There is a direct link to {doc}`markov_chains`.
+There is a direct link to [](markov_chains.md).
 
 If $A$ is a stochastic matrix $P$, then the authority iteration replaces $e$ by $P^\top e$, which is the same as replacing the row vector $\psi$ by $\psi P$, as in {eq}`eq:mc-forward`.
 
@@ -569,12 +561,8 @@ web.add_edges_from(links)
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: A small web
-    name: fig:net-web
----
+:label: fig:net-web
+:caption: A small web
 pos = {'A': (0, 1), 'B': (1, 2), 'C': (1, 0), 'D': (2, 1),
        'G': (0, -0.5), 'E': (3.2, 1), 'F': (4.4, 1)}
 
@@ -840,7 +828,7 @@ The choice $d = 0.85$ is a compromise: high enough for the links to matter, low 
 ```{exercise}
 :label: net_ex3
 
-In {doc}`toolkit` we used betweenness centrality to rank the families in the {ref}`Florentine marriage network <florentine>`, which NetworkX provides as `nx.florentine_families_graph()`.
+In [](toolkit.md) we used betweenness centrality to rank the families in the {ref}`Florentine marriage network <florentine>`, which NetworkX provides as `nx.florentine_families_graph()`.
 
 This graph is undirected: each marriage tie links two families in both directions.
 
@@ -870,7 +858,7 @@ All three measures put the Medici first, by a wide margin.
 
 They disagree about second and third place, which go to the Guadagni and Strozzi by degree, the Guadagni and Albizzi by betweenness, and the Guadagni and Strozzi by PageRank.
 
-Different centrality measures answer different questions --- how many ties a family has, how often it lies between other families, or how often a random walk along marriage ties visits it --- so they need not agree.
+Different centrality measures answer different questions — how many ties a family has, how often it lies between other families, or how often a random walk along marriage ties visits it — so they need not agree.
 
 ```{solution-end}
 ```

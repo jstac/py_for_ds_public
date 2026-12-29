@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 1.%s
+exports:
+  - id: overview-notebook
+    format: ipynb
+    output: exports/overview.ipynb
+downloads:
+  - id: overview-notebook
+    title: Notebook (ipynb)
 ---
 
 # Introduction to the Course
@@ -66,7 +75,7 @@ capabilities through libraries.
 | 2018 | [JAX](https://docs.jax.dev/) | Fast array computing on CPUs and GPUs, with automatic differentiation | Google releases it as open source |
 
 
-We meet many of these libraries in {doc}`toolkit`.
+We meet many of these libraries in [](toolkit.md).
 
 
 ### Why did Python become so important for science / data?
@@ -117,7 +126,7 @@ LLMs, the AI models behind tools like ChatGPT, may be strengthening this loop, s
 ```{epigraph}
 "Python has gotten sufficiently weapons grade that we don't descend into R
 anymore. Sorry, R people. I used to be one of you but we no longer descend
-into R." -- Chris Wiggins
+into R." – Chris Wiggins
 ```
 
 
@@ -146,7 +155,7 @@ To see how close they are, let's run the same small analysis in both, using a ma
 
 The analysis computes mean income in each region, and then fits a [regression](https://en.wikipedia.org/wiki/Regression_analysis) of income on years of schooling.
 
-You don't need to understand the details yet, since we start reading code in {doc}`python_ai`.
+You don't need to understand the details yet, since we start reading code in [](python_ai.md).
 
 Here is the Python version.
 
@@ -184,7 +193,7 @@ Notice that R does not need any import statements because data tables and regres
 
 Otherwise the two versions are very similar.
 
-We discuss regression in {doc}`bivariate_dist`.
+We discuss regression in [](bivariate_dist.md).
 
 ### Stata and Excel
 
@@ -224,7 +233,7 @@ The foundations of classical statistics have their roots in mathematics and the 
 Classical statistics emphasizes
 
 1. estimating small [parametric models](https://en.wikipedia.org/wiki/Parametric_model) (models where the basic laws and relationships are known from theory, so we only need to estimate a few unknown values), and
-2. [testing hypotheses](https://en.wikipedia.org/wiki/Statistical_hypothesis_test) --- in particular, testing the validity of models.
+2. [testing hypotheses](https://en.wikipedia.org/wiki/Statistical_hypothesis_test) — in particular, testing the validity of models.
 
 For example, when the asteroid [Ceres](https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)) was lost behind the Sun in 1801, [Carl Friedrich Gauss](https://en.wikipedia.org/wiki/Carl_Friedrich_Gauss) used gravitational theory and a few observations to estimate the six parameters of its orbit, and astronomers found it again where he predicted {cite}`forbes1971gauss`.
 

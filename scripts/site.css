@@ -1,0 +1,14 @@
+/* Added to the site's stylesheet by build.sh.  The theme shows printed output in a
+   faint proportional font, which breaks the alignment of printed tables, and lets
+   bold keywords in code fall back to a proportional font. */
+.myst-jp-stream-output,
+.myst-jp-stream-output code,
+pre code,
+pre code span {
+  font-family: "DejaVu Sans Mono", Menlo, Consolas, "Liberation Mono",
+    monospace !important;
+}
+.myst-jp-stream-output {
+  color: inherit !important;
+  font-weight: 400 !important;
+}

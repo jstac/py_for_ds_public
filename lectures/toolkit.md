@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 3.%s
+exports:
+  - id: toolkit-notebook
+    format: ipynb
+    output: exports/toolkit.ipynb
+downloads:
+  - id: toolkit-notebook
+    title: Notebook (ipynb)
 ---
 
 # The Toolkit
@@ -27,9 +36,7 @@ Most of the code behind the figures is hidden, and you can click to show it.
 In addition to what's in Anaconda, this lecture needs JAX, which we discuss below, and a library containing trade data.
 
 ```{code-cell} ipython3
----
-tags: [hide-output]
----
+:tags: [hide-output]
 !pip install jax
 !pip install quantecon_book_networks
 ```
@@ -111,13 +118,9 @@ The best-known type is the [graphics processing unit](https://en.wikipedia.org/w
 A CPU has a few powerful cores that can handle almost any task, while a GPU has thousands of simpler units that perform the same operation on many numbers at once.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "CPU and GPU cores (schematic, not to scale)"
-    name: cpu_gpu
-tags: [hide-input]
----
+:label: cpu_gpu
+:caption: CPU and GPU cores (schematic, not to scale)
+:tags: [hide-input]
 fig, axes = plt.subplots(1, 2, figsize=(9, 3.4))
 
 for ax, (rows, cols, title) in zip(axes, [(2, 4, 'CPU: a few powerful cores'),
@@ -151,7 +154,7 @@ It is also why the AI tools you use run on a company's servers rather than on yo
 
 Accelerators matter for statistics too.
 
-For example, the [Bayesian analysis](https://en.wikipedia.org/wiki/Bayesian_statistics) that we study in {doc}`bayes_intro` often relies on running many simulations side by side, which suits a GPU well.
+For example, the [Bayesian analysis](https://en.wikipedia.org/wiki/Bayesian_statistics) that we study in [](bayes_intro.md) often relies on running many simulations side by side, which suits a GPU well.
 
 ### Which library runs on what
 
@@ -254,13 +257,9 @@ np.linalg.solve(A, b)     # Returns x = (q, p)
 So the quantity is 6 and the price is 4, which is where the two lines cross.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Solving two equations graphically"
-    name: supply_demand
-tags: [hide-input]
----
+:label: supply_demand
+:caption: Solving two equations graphically
+:tags: [hide-input]
 q = np.linspace(2, 10, 100)
 
 fig, ax = plt.subplots()
@@ -331,13 +330,9 @@ As an example, consider finding the area under a curve, which is called [numeric
 The simplest approach is to cover the area with rectangles and add up their areas, as in the figure below.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Approximating an area with rectangles"
-    name: integration
-tags: [hide-input]
----
+:label: integration
+:caption: Approximating an area with rectangles
+:tags: [hide-input]
 ϕ = norm()
 grid = np.linspace(-3, 3, 200)
 a, b = -2, 2
@@ -399,12 +394,8 @@ gapminder_2007[['country', 'continent', 'lifeExp', 'pop', 'gdpPercap']].head()
 The next figure shows how life expectancy rises with income, with a separate panel for each continent and larger dots for larger populations.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Income and life expectancy, 2007"
-    name: gapminder_scatter
----
+:label: gapminder_scatter
+:caption: Income and life expectancy, 2007
 g = sns.relplot(data=gapminder_2007, x='gdpPercap', y='lifeExp',
                 col='continent', col_wrap=3, height=2.6,
                 size='pop', sizes=(10, 400), color=blue, alpha=0.6,
@@ -420,12 +411,8 @@ A violin plot shows the whole distribution within each group, which a simple ave
 Here we leave out Oceania, which has only two countries in these data.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Life expectancy by continent, 2007"
-    name: gapminder_violin
----
+:label: gapminder_violin
+:caption: Life expectancy by continent, 2007
 data = gapminder_2007[gapminder_2007['continent'] != 'Oceania']
 
 fig, ax = plt.subplots()
@@ -439,12 +426,8 @@ plt.show()
 A heat map shows many numbers at once, using color for their size.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Mean life expectancy by continent and year"
-    name: gapminder_heatmap
----
+:label: gapminder_heatmap
+:caption: Mean life expectancy by continent and year
 table = gapminder.pivot_table(index='continent', columns='year', values='lifeExp')
 
 fig, ax = plt.subplots(figsize=(9, 3.2))
@@ -462,13 +445,9 @@ A [time series](https://en.wikipedia.org/wiki/Time_series) records a quantity ov
 Here is life expectancy in four countries from 1952, where the sharp fall for China coincides with the [famine of 1959 to 1961](https://en.wikipedia.org/wiki/Great_Chinese_Famine).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Life expectancy in four countries"
-    name: life_expectancy
-tags: [hide-input]
----
+:label: life_expectancy
+:caption: Life expectancy in four countries
+:tags: [hide-input]
 fig, ax = plt.subplots()
 
 for country, color in zip(['Japan', 'United States', 'China', 'India'],
@@ -490,13 +469,9 @@ Next is the concentration of carbon dioxide in the atmosphere, measured weekly a
 The left panel shows the long-run rise, while the right panel zooms in to reveal a seasonal cycle.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Atmospheric carbon dioxide at Mauna Loa"
-    name: co2
-tags: [hide-input]
----
+:label: co2
+:caption: Atmospheric carbon dioxide at Mauna Loa
+:tags: [hide-input]
 co2 = sm.datasets.co2.load_pandas().data['co2'].interpolate()
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
@@ -523,13 +498,9 @@ A [choropleth map](https://en.wikipedia.org/wiki/Choropleth_map) uses color to s
 The next figure shows the population of Japan's 47 prefectures in the [2020 census](https://www.stat.go.jp/english/data/kokusei/2020/summary.html), using boundaries from [Natural Earth](https://www.naturalearthdata.com/).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Population of Japan by prefecture, 2020"
-    name: japan_map
-tags: [hide-input]
----
+:label: japan_map
+:caption: Population of Japan by prefecture, 2020
+:tags: [hide-input]
 base = 'https://raw.githubusercontent.com/jstac/py_for_ds_public/main/lectures/'
 url = base + '_static/lecture_specific/toolkit/japan_prefectures.geojson'
 
@@ -583,13 +554,9 @@ Each node is a country, and each arrow is a flow of exports.
 Larger nodes export more, and darker nodes are more central to the network.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "International trade in commercial aircraft, 2019"
-    name: aircraft_network
-tags: [hide-input]
----
+:label: aircraft_network
+:caption: International trade in commercial aircraft, 2019
+:tags: [hide-input]
 data = qbn_data.introduction()
 network = data['aircraft_network']
 positions = data['aircraft_network_pos']
@@ -623,12 +590,8 @@ This one shows marriage ties between leading families in fifteenth-century Flore
 We size each family by [betweenness centrality](https://en.wikipedia.org/wiki/Betweenness_centrality), which measures how often it lies on the shortest path between other families.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Marriage ties in fifteenth-century Florence"
-    name: florentine
----
+:label: florentine
+:caption: Marriage ties in fifteenth-century Florence
 families = nx.florentine_families_graph()
 centrality = nx.betweenness_centrality(families)
 sizes = [300 + 6000 * centrality[family] for family in families]
@@ -646,11 +609,11 @@ plt.show()
 
 The Medici stand out as the most central family.
 
-We return to networks in {doc}`networks`.
+We return to networks in [](networks.md).
 
 ## pandas and Polars
 
-[pandas](https://pandas.pydata.org/) is the standard library for working with tables of data, and we study it in {doc}`working_with_data`.
+[pandas](https://pandas.pydata.org/) is the standard library for working with tables of data, and we study it in [](working_with_data.md).
 
 For example, this line finds the median life expectancy on each continent.
 
@@ -671,12 +634,8 @@ As an example, we ask its [k-means](https://en.wikipedia.org/wiki/K-means_cluste
 The algorithm is never told what the groups should be.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Three clusters of countries, 2007"
-    name: kmeans
----
+:label: kmeans
+:caption: Three clusters of countries, 2007
 features = np.column_stack([np.log(gapminder_2007['gdpPercap']),
                             gapminder_2007['lifeExp'] / 10])
 
@@ -732,13 +691,9 @@ If the work on a branch turns out well, you merge it into `main`, and if not, yo
 The figure below shows both outcomes, where each circle is a commit.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: "Branching, merging and deleting a branch"
-    name: git_branches
-tags: [hide-input]
----
+:label: git_branches
+:caption: Branching, merging and deleting a branch
+:tags: [hide-input]
 fig, ax = plt.subplots(figsize=(9, 2.8))
 
 main = np.arange(8)

@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 7.%s
+exports:
+  - id: mle_intro-notebook
+    format: ipynb
+    output: exports/mle_intro.ipynb
+downloads:
+  - id: mle_intro-notebook
+    title: Notebook (ipynb)
 ---
 
 # Maximum Likelihood Estimation
@@ -16,7 +25,7 @@ kernelspec:
 ```{index} single: Maximum Likelihood Estimation
 ```
 
-In {doc}`observed_distributions` we fitted distributions to data by the method of moments, choosing parameters so that the fitted distribution reproduces the mean and variance of the data.
+In [](observed_distributions.md) we fitted distributions to data by the method of moments, choosing parameters so that the fitted distribution reproduces the mean and variance of the data.
 
 In this lecture we study a second approach, called [maximum likelihood estimation](https://en.wikipedia.org/wiki/Maximum_likelihood_estimation), which is the standard method for choosing the parameters of a statistical model.
 
@@ -54,7 +63,7 @@ np.set_printoptions(legacy='1.25')   # print scalars as plain numbers
 
 ## The likelihood function
 
-We start with a micro-loan example that we meet again in {doc}`bayes_intro`.
+We start with a micro-loan example that we meet again in [](bayes_intro.md).
 
 ### The model
 
@@ -82,7 +91,7 @@ $$
 
 (To check this, set $y = 1$ and then $y = 0$.)
 
-This binary distribution is called the {doc}`Bernoulli distribution <prob_dist>`.
+This binary distribution is called the [Bernoulli distribution](prob_dist.md).
 
 ### The likelihood
 
@@ -123,12 +132,8 @@ def likelihood(θ, y):
 Now we evaluate it on a grid of values for $\theta$ and plot the result.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Likelihood function for the default probability
-    name: fig:mle-bernoulli-lik
----
+:label: fig:mle-bernoulli-lik
+:caption: Likelihood function for the default probability
 θ_grid = np.linspace(0.001, 0.999, 500)
 L_values = [likelihood(θ, y) for θ in θ_grid]
 
@@ -165,7 +170,7 @@ As a function of $\theta$, with the data held fixed, it is not a probability dis
 
 That is why it has a different name.
 
-(We return to probabilities over parameters in {doc}`bayes_intro`.)
+(We return to probabilities over parameters in [](bayes_intro.md).)
 
 ### More data
 
@@ -186,12 +191,8 @@ The curves have very different heights, so each one gets its own panel and verti
 In each panel, the point where the likelihood is highest is the maximum likelihood estimate $\hat \theta = k / n$ for that sample, marked with a dot.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Likelihood functions for increasing sample sizes
-    name: fig:mle-bernoulli-lik-n
----
+:label: fig:mle-bernoulli-lik-n
+:caption: Likelihood functions for increasing sample sizes
 fig, axes = plt.subplots(3, 1, sharex=True, figsize=(7, 7))
 for ax, n in zip(axes, (20, 100, 500)):
     y = scipy.stats.bernoulli(θ_true).rvs(n, random_state=rng)
@@ -308,7 +309,7 @@ The same is true of the loan example, since the mean of the Bernoulli distributi
 
 The two methods do not always agree, as we see {ref}`below <mle_vs_mom>`.
 
-Let's look at the log likelihood for the heights of US adult women, which we fitted with a normal distribution in {doc}`prob_dist`.
+Let's look at the log likelihood for the heights of US adult women, which we fitted with a normal distribution in [](prob_dist.md).
 
 ```{code-cell} ipython3
 base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
@@ -320,12 +321,8 @@ female = heights[heights['sex'] == 'female']['height_cm'].to_numpy()
 With two parameters, the log likelihood is a surface over the $(\mu, \sigma)$ plane, which we display with contour lines, as in a topographic map.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Log likelihood for the normal distribution
-    name: fig:mle-normal-contour
----
+:label: fig:mle-normal-contour
+:caption: Log likelihood for the normal distribution
 def normal_log_likelihood(μ, σ, x):
     n = len(x)
     return (- n / 2 * np.log(2 * np.pi) - n * np.log(σ)
@@ -355,7 +352,7 @@ Here are the values.
 μ_hat, σ_hat
 ```
 
-We will see the formula in {eq}`eq:normal_loglik` again in {doc}`bivariate_dist`, where it connects maximum likelihood to regression.
+We will see the formula in {eq}`eq:normal_loglik` again in [](bivariate_dist.md), where it connects maximum likelihood to regression.
 
 (mle_numerical)=
 ## Numerical maximization
@@ -368,7 +365,7 @@ The grid search that we used for the loan example is one numerical method, but i
 
 Instead we use an optimization routine, which searches for the maximum by moving uphill from a starting point.
 
-As an example, let's fit the gamma distribution to the Ames house prices, which we fitted by the method of moments in {doc}`observed_distributions`.
+As an example, let's fit the gamma distribution to the Ames house prices, which we fitted by the method of moments in [](observed_distributions.md).
 
 ```{code-cell} ipython3
 base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
@@ -385,7 +382,7 @@ The likelihood is a product of 2,930 densities, one for each house, and this pro
 
 Here is the likelihood at $\alpha = 6$ and $\beta = 1/30$, which is close to the best fit.
 
-As in {doc}`prob_dist`, we pass SciPy the scale $1/\beta$ rather than the rate $\beta$.
+As in [](prob_dist.md), we pass SciPy the scale $1/\beta$ rather than the rate $\beta$.
 
 ```{code-cell} ipython3
 α, β = 6, 1/30
@@ -431,7 +428,7 @@ SciPy's distributions also have a `fit` method that does the same computation, w
 
 By default, `fit` also estimates a third parameter, called the location, which shifts the whole distribution to the left or right.
 
-Setting `floc=0` fixes the location at zero, so that the distribution starts at zero, as in {doc}`prob_dist`.
+Setting `floc=0` fixes the location at zero, so that the distribution starts at zero, as in [](prob_dist.md).
 
 ```{code-cell} ipython3
 α_fit, _, scale_fit = scipy.stats.gamma.fit(price, floc=0)
@@ -443,12 +440,8 @@ The answers agree.
 Here are the two fitted densities.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Gamma densities fitted to house prices
-    name: fig:mle-gamma-prices
----
+:label: fig:mle-gamma-prices
+:caption: Gamma densities fitted to house prices
 u_mom = scipy.stats.gamma(α_mom, scale=1/β_mom)
 u_mle = scipy.stats.gamma(α_mle, scale=1/β_mle)
 
@@ -478,7 +471,7 @@ The house price data give an example.
 
 The gamma fit above is the best that the gamma family can do, so any remaining mismatch with the data comes from the family, not from how we chose the parameters.
 
-To see the mismatch, we compare this fit with a lognormal distribution, also fitted by maximum likelihood, using the Q-Q plot function from {doc}`observed_distributions`.
+To see the mismatch, we compare this fit with a lognormal distribution, also fitted by maximum likelihood, using the Q-Q plot function from [](observed_distributions.md).
 
 ```{code-cell} ipython3
 def qq_plot(sample, u, ax, **kwargs):
@@ -494,12 +487,8 @@ def qq_plot(sample, u, ax, **kwargs):
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House prices against two families fitted by maximum likelihood
-    name: fig:mle-qq-families
----
+:label: fig:mle-qq-families
+:caption: House prices against two families fitted by maximum likelihood
 σ_fit, _, scale_fit = scipy.stats.lognorm.fit(price, floc=0)
 u_lognormal = scipy.stats.lognorm(σ_fit, scale=scale_fit)
 
@@ -516,7 +505,7 @@ In the gamma panel the points rise well above the line at the top, so even the b
 
 The lognormal fits better, although the very largest prices still lie above its line.
 
-This is the same ranking that we found in {doc}`observed_distributions` using the method of moments, which confirms that the problem lies with the family rather than the estimation method.
+This is the same ranking that we found in [](observed_distributions.md) using the method of moments, which confirms that the problem lies with the family rather than the estimation method.
 
 In practice, no simple family describes real data exactly, so some misspecification is unavoidable.
 
@@ -528,9 +517,9 @@ The question is whether it matters for the purpose at hand: here it matters if w
 
 For the loan and normal examples, the two methods give the same answer.
 
-In this section we look at a case where they differ, and where the difference matters: estimating the tail index of the {doc}`Pareto distribution <prob_dist>`.
+In this section we look at a case where they differ, and where the difference matters: estimating the tail index of the [Pareto distribution](prob_dist.md).
 
-Heavy tails are common in economic data, for example in the distributions of wealth and firm size, which we study in {doc}`heavy_tails`.
+Heavy tails are common in economic data, for example in the distributions of wealth and firm size, which we study in [](heavy_tails.md).
 
 ### Two estimates of the tail index
 
@@ -560,7 +549,7 @@ $$
 and solving for $\alpha$ gives {eq}`eq:pareto_mle`.
 ```
 
-For the method of moments, recall from {doc}`prob_dist` that the mean of this distribution is $\alpha / (\alpha - 1)$, provided that $\alpha > 1$.
+For the method of moments, recall from [](prob_dist.md) that the mean of this distribution is $\alpha / (\alpha - 1)$, provided that $\alpha > 1$.
 
 Setting this equal to the sample mean $\bar x$ and solving for $\alpha$ gives
 
@@ -593,7 +582,7 @@ So if the true $\alpha$ is at or below one, the method of moments silently gives
 
 Second, even when $1 < \alpha \leq 2$, so that the mean is finite, the variance is infinite.
 
-As we saw in {doc}`observed_distributions`, the sample mean then settles down only slowly, because it is dominated by a few very large draws, and the method of moments inherits this instability.
+As we saw in [](observed_distributions.md), the sample mean then settles down only slowly, because it is dominated by a few very large draws, and the method of moments inherits this instability.
 
 Maximum likelihood has neither problem.
 
@@ -607,7 +596,7 @@ $$
 
 So the estimate depends on the data only through $m$, the average of the logs of the observations, and taking logs tames the very large draws.
 
-In fact, by the relationship between the Pareto and exponential distributions noted in {doc}`prob_dist`, each $\ln x_i$ is exponentially distributed.
+In fact, by the relationship between the Pareto and exponential distributions noted in [](prob_dist.md), each $\ln x_i$ is exponentially distributed.
 
 The exponential distribution is light-tailed, so $m$ settles down quickly as the sample grows.
 
@@ -618,12 +607,8 @@ Let's check this by simulation, drawing 2,000 samples of size 1,000 for each of 
 We take $\alpha = 0.8$, where the mean is infinite, and $\alpha = 1.2$, where the mean is finite but the variance is infinite.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Maximum likelihood and method of moments estimates
-    name: fig:mle-vs-mom
----
+:label: fig:mle-vs-mom
+:caption: Maximum likelihood and method of moments estimates
 rng = np.random.default_rng(1234)
 num_reps, n = 2_000, 1_000
 
@@ -672,15 +657,11 @@ An estimator is called [consistent](https://en.wikipedia.org/wiki/Consistent_est
 
 We saw a first sign of this for the loan example in {numref}`fig:mle-bernoulli-lik-n`.
 
-Let's check it for the Pareto estimate {eq}`eq:pareto_mle`, with $\alpha = 1.5$ and samples of increasing size, using a {doc}`kernel density estimate <observed_distributions>` of the 2,000 estimates at each size.
+Let's check it for the Pareto estimate {eq}`eq:pareto_mle`, with $\alpha = 1.5$ and samples of increasing size, using a [kernel density estimate](observed_distributions.md) of the 2,000 estimates at each size.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Maximum likelihood estimates of the tail index
-    name: fig:mle-consistency
----
+:label: fig:mle-consistency
+:caption: Maximum likelihood estimates of the tail index
 α_true = 1.5
 pareto = scipy.stats.pareto(α_true)
 α_grid = np.linspace(0.9, 2.3, 400)
@@ -837,7 +818,7 @@ The maximum is at the sample mean.
 
 The maximum likelihood estimate of the variance of a normal distribution is $\hat \sigma^2 = \frac{1}{n} \sum_i (x_i - \bar x)^2$, which divides by $n$.
 
-As noted in {doc}`observed_distributions`, pandas divides by $n - 1$ by default.
+As noted in [](observed_distributions.md), pandas divides by $n - 1$ by default.
 
 Draw 100,000 samples of size $n = 5$ from the standard normal distribution, and compute the average of $\hat \sigma^2$ across the samples.
 

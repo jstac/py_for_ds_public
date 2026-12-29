@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 4.%s
+exports:
+  - id: working_with_data-notebook
+    format: ipynb
+    output: exports/working_with_data.ipynb
+downloads:
+  - id: working_with_data-notebook
+    title: Notebook (ipynb)
 ---
 
 # Working with Data
@@ -66,7 +75,7 @@ Two important data types defined by pandas are  `Series` and `DataFrame`.
 
 You can think of a `Series` as a "column" of data, such as a collection of observations on a single variable.
 
-A `DataFrame` is like a `Series` but it has multiple columns -- analogous to a spreadsheet.
+A `DataFrame` is like a `Series` but it has multiple columns – analogous to a spreadsheet.
 
 Let's start with Series.
 
@@ -104,15 +113,9 @@ a
 The figure below shows the two side by side.
 
 ```{code-cell} ipython3
----
-mystnb:
-  image:
-    width: 60%
-  figure:
-    caption: A NumPy array and a pandas Series
-    name: array_vs_series
-tags: [hide-input]
----
+:label: array_vs_series
+:caption: A NumPy array and a pandas Series
+:tags: [hide-input]
 value_color, index_color = '#cde2fb', '#d3f0e4'
 edge_color, muted_color = '#7a8794', '#5f6b76'
 n = len(s)
@@ -185,7 +188,7 @@ s.describe()
 
 And because of the index, `Series` are like Python dictionaries
 (with the restriction that the items in the dictionary all have the same
-type---in this case, floats).
+type—in this case, floats).
 
 In fact, you can use much of the same syntax as Python dictionaries
 
@@ -254,13 +257,9 @@ The country names are now the index, and `country` is no longer one of the colum
 The figure below shows the parts of this DataFrame.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The parts of a DataFrame
-    name: dataframe_parts
-tags: [hide-input]
----
+:label: dataframe_parts
+:caption: The parts of a DataFrame
+:tags: [hide-input]
 column_color = '#e8e3f4'
 n = len(df)
 index_width, width, gap = 3.1, 2.6, 0.35
@@ -505,8 +504,8 @@ df.apply(lambda row: row.cc + row.cg, axis=1)
 
 ```{note}
 For the `.apply()` method
-- axis = 0 -- apply function to each column (variables)
-- axis = 1 -- apply function to each row (observations)
+- axis = 0 – apply function to each column (variables)
+- axis = 1 – apply function to each row (observations)
 - axis = 0 is the default parameter
 ```
 
@@ -677,19 +676,15 @@ One of the nice things about pandas `DataFrame` and `Series` objects is that the
 For example, we can easily generate a bar plot of GDP per capita
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: GDP per capita, in alphabetical order
-    name: gdp_percap_alphabetical
----
+:label: gdp_percap_alphabetical
+:caption: GDP per capita, in alphabetical order
 ax = df['GDP percap'].plot(kind='bar')
 ax.set_xlabel('country', fontsize=12)
 ax.set_ylabel('GDP per capita', fontsize=12)
 plt.show()
 ```
 
-At the moment the data frame is ordered alphabetically on the countries---let's change it to GDP per capita
+At the moment the data frame is ordered alphabetically on the countries—let's change it to GDP per capita
 
 ```{code-cell} ipython3
 df = df.sort_values(by='GDP percap', ascending=False)
@@ -699,12 +694,8 @@ df
 Plotting as before now yields
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: GDP per capita, sorted
-    name: gdp_percap_sorted
----
+:label: gdp_percap_sorted
+:caption: GDP per capita, sorted
 ax = df['GDP percap'].plot(kind='bar')
 ax.set_xlabel('country', fontsize=12)
 ax.set_ylabel('GDP per capita', fontsize=12)
@@ -759,13 +750,9 @@ The figure below shows both merges, with the unmatched rows highlighted.
 Blue cells come from `df` and green cells come from `regions`.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Two ways to merge, with population in millions
-    name: merge_inner_left
-tags: [hide-input]
----
+:label: merge_inner_left
+:caption: Two ways to merge, with population in millions
+:tags: [hide-input]
 unmatched_color = '#fbdccb'
 source_colors = {'population': value_color, 'region': index_color}
 
@@ -847,13 +834,9 @@ merged.groupby('region')['population'].sum() / 1e6
 The figure below shows the steps: the rows are split by region, each group is summed, and the results are combined into one table.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Split, sum and combine, with population in millions
-    name: groupby_steps
-tags: [hide-input]
----
+:label: groupby_steps
+:caption: Split, sum and combine, with population in millions
+:tags: [hide-input]
 region_colors = {'Africa': '#fbe9bd', 'Americas': '#fbdccb',
                  'Asia': '#d3f0e4', 'Oceania': '#cde2fb'}
 widths = [2.1, 2.2]
@@ -945,12 +928,8 @@ Here `index_col=0` makes the first column the index, and `parse_dates=True` tell
 Because the index holds dates, we can select a range of years with `.loc`.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: US unemployment rate
-    name: us_unemployment
----
+:label: us_unemployment
+:caption: US unemployment rate
 ax = data.loc['2006':'2012'].plot(legend=False, lw=2)
 ax.set_xlabel('year', fontsize=12)
 ax.set_ylabel('unemployment rate (%)', fontsize=12)
@@ -975,12 +954,8 @@ wb.series.info('GC.DOD.TOTL.GD.ZS')
 The next code fetches the data and plots time series for the US and Australia.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Government debt as a ratio to GDP
-    name: government_debt
----
+:label: government_debt
+:caption: Government debt as a ratio to GDP
 govt_debt = wb.data.DataFrame('GC.DOD.TOTL.GD.ZS',
                               economy=['USA', 'AUS'],
                               time=range(2005, 2016))
@@ -1140,7 +1115,7 @@ The average of countries gives India and Israel equal weight, even though India 
 
 The second number is close to India's own figure, because India makes up nearly all of the region's population.
 
-Neither answer is wrong, because they answer different questions, as in {doc}`python_ai`.
+Neither answer is wrong, because they answer different questions, as in [](python_ai.md).
 
 The first describes a typical country, while the second describes the income of a typical person.
 

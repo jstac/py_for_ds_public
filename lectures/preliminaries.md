@@ -1,3 +1,7 @@
+---
+numbering: false
+---
+
 # Preliminaries
 
 Classes meet on Wednesdays from 3 February to 24 March 2027, in lecture room L.
@@ -10,14 +14,14 @@ The table lists the lecture for each session, with the two tests.
 
 | Date | Period 4 (15:00–16:30) | Period 5 (16:40–18:10) |
 |---|---|---|
-| 3&nbsp;Feb | {doc}`overview` | {doc}`python_ai` |
-| 10&nbsp;Feb | {doc}`toolkit` | {doc}`working_with_data` |
-| 17&nbsp;Feb | {doc}`prob_dist` | {doc}`observed_distributions` |
-| 24&nbsp;Feb | Test 1 (25 min), then {doc}`mle_intro` | {doc}`bivariate_dist` |
-| 3&nbsp;Mar | {doc}`bayes_intro` | {doc}`prediction` |
-| 10&nbsp;Mar | {doc}`time_series` | {doc}`heavy_tails` |
-| 17&nbsp;Mar | {doc}`markov_chains` | {doc}`networks` |
-| 24&nbsp;Mar | {doc}`wealth_tax` | Test 2 (60 min) |
+| 3&nbsp;Feb | [](overview.md) | [](python_ai.md) |
+| 10&nbsp;Feb | [](toolkit.md) | [](working_with_data.md) |
+| 17&nbsp;Feb | [](prob_dist.md) | [](observed_distributions.md) |
+| 24&nbsp;Feb | Test 1 (25 min), then [](mle_intro.md) | [](bivariate_dist.md) |
+| 3&nbsp;Mar | [](bayes_intro.md) | [](prediction.md) |
+| 10&nbsp;Mar | [](time_series.md) | [](heavy_tails.md) |
+| 17&nbsp;Mar | [](markov_chains.md) | [](networks.md) |
+| 24&nbsp;Mar | [](wealth_tax.md) | Test 2 (60 min) |
 
 ## Assignments
 

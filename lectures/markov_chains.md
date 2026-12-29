@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 13.%s
+exports:
+  - id: markov_chains-notebook
+    format: ipynb
+    output: exports/markov_chains.ipynb
+downloads:
+  - id: markov_chains-notebook
+    title: Notebook (ipynb)
 ---
 
 # Markov Chains and Social Mobility
@@ -16,9 +25,9 @@ kernelspec:
 ```{index} single: Markov Chains; Social Mobility
 ```
 
-In {doc}`heavy_tails` we measured how income and wealth are distributed at a point in time.
+In [](heavy_tails.md) we measured how income and wealth are distributed at a point in time.
 
-The measurements we used --- Lorenz curves, Gini coefficients and top shares --- are all snapshots, tellings us how
+The measurements we used — Lorenz curves, Gini coefficients and top shares — are all snapshots, tellings us how
 far apart the rich and the poor are at a given point in time.
 
 However, two economies can have very similar inequality measures (e.g., similar
@@ -46,7 +55,7 @@ In this lecture we
 
 1. look at data on wealth mobility in the US,
 2. introduce Markov chains and study how distributions evolve under them,
-3. return to the law of large numbers without independence, first met in {doc}`time_series`, and
+3. return to the law of large numbers without independence, first met in [](time_series.md), and
 4. discuss how to measure mobility. 
 
 We use the following imports.
@@ -107,12 +116,8 @@ P = normalize_rows(P)
 A heatmap makes the pattern easier to see.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: US wealth mobility, 1984 to 1989
-    name: fig:mc-psid-heatmap
----
+:label: fig:mc-psid-heatmap
+:caption: US wealth mobility, 1984 to 1989
 fig, ax = plt.subplots()
 im = ax.imshow(P, cmap='Blues', vmin=0, vmax=0.7)
 ax.set_xticks(range(5), range(1, 6))
@@ -210,12 +215,8 @@ def simulate_chain(P, x0, T, num_paths=1, seed=1234):
 Here are 50-year histories for three households, starting in the bottom, middle and top quintiles.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Simulated wealth quintiles of three households
-    name: fig:mc-household-paths
----
+:label: fig:mc-household-paths
+:caption: Simulated wealth quintiles of three households
 T = 11
 years = 5 * np.arange(T)       # each step of P is five years
 X = simulate_chain(P, x0=[0, 2, 4], T=T, num_paths=3, seed=8)
@@ -341,12 +342,8 @@ fractions = np.array(counts) / num_households
 The next figure shows both: the bars are the distributions computed from {eq}`eq:mc-forward` and the dots are the simulated fractions.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Distribution of a cohort starting in the poorest quintile
-    name: fig:mc-cohort
----
+:label: fig:mc-cohort
+:caption: Distribution of a cohort starting in the poorest quintile
 dates = (0, 1, 2, 4, 10)
 quintiles = np.arange(1, 6)
 
@@ -388,12 +385,8 @@ Does it converge, and if so, to what?
 Let's run the calculation for longer, starting once from the poorest quintile and once from the richest.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Distributions over time from two starting quintiles
-    name: fig:mc-convergence
----
+:label: fig:mc-convergence
+:caption: Distributions over time from two starting quintiles
 T = 31
 fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 for ax, start in zip(axes, (0, 4)):
@@ -413,7 +406,7 @@ plt.show()
 
 In both cases the distribution converges, and the limit is the same: where a household started stops mattering after about 100 years.
 
-This should remind you of the AR(1) model in {doc}`time_series`, where the distribution of $X_t$ converged to the same limit from any starting point.
+This should remind you of the AR(1) model in [](time_series.md), where the distribution of $X_t$ converged to the same limit from any starting point.
 
 As there, the limit has a special property: one more step of the chain leaves it unchanged.
 
@@ -515,16 +508,12 @@ P_trap = np.array([[1.0, 0.0, 0.0],
 
 The next figure shows the same matrix as a graph: each circle is a state, and each arrow is a possible move, labeled with its probability.
 
-We will study this way of representing a Markov chain in {doc}`networks`.
+We will study this way of representing a Markov chain in [](networks.md).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The poverty trap economy as a graph
-    name: fig:mc-trap-graph
-tags: [hide-input]
----
+:label: fig:mc-trap-graph
+:caption: The poverty trap economy as a graph
+:tags: [hide-input]
 states = ('poor', 'middle', 'rich')
 x_pos = (0, 2, 4)    # horizontal positions of the states
 r = 0.45             # radius of each circle
@@ -577,7 +566,7 @@ Irreducibility is what makes the stationary distribution unique; the condition i
 
 ## The law of large numbers again
 
-In {doc}`time_series` we saw that the law of large numbers can hold without independence: for a stationary AR(1) process, the time average of a single path converges to the mean of the stationary distribution.
+In [](time_series.md) we saw that the law of large numbers can hold without independence: for a stationary AR(1) process, the time average of a single path converges to the mean of the stationary distribution.
 
 A similar result holds for Markov chains.
 
@@ -629,12 +618,8 @@ To see this, consider two employment chains with the same stationary distributio
 The next figure shows $\hat p_n(0)$, the fraction of time unemployed, for five workers in each case, some starting employed and some unemployed.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Fraction of time unemployed for five workers
-    name: fig:mc-lln
----
+:label: fig:mc-lln
+:caption: Fraction of time unemployed for five workers
 T = 2000
 n = np.arange(1, T + 1)
 x0 = [0, 1, 0, 1, 0]
@@ -790,7 +775,7 @@ The ladder and sticky economies have the same Bartholomew measure, since the lar
 
 So the two measures rank the three economies differently, and neither ranking is wrong.
 
-As with the Gini coefficient in {doc}`heavy_tails`, a single number is convenient, but it is worth looking at the whole matrix, and at more than one summary.
+As with the Gini coefficient in [](heavy_tails.md), a single number is convenient, but it is worth looking at the whole matrix, and at more than one summary.
 
 ## Wealth mobility in the US
 
@@ -819,12 +804,8 @@ psid['1984-2003'] = normalize_rows([[0.58, 0.25, 0.11, 0.05, 0.02],
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: US wealth mobility at three horizons
-    name: fig:mc-horizons
----
+:label: fig:mc-horizons
+:caption: US wealth mobility at three horizons
 fig, axes = plt.subplots(1, 3, figsize=(11, 4))
 for ax, (label, M) in zip(axes, psid.items()):
     im = ax.imshow(M, cmap='Blues', vmin=0, vmax=0.7)
@@ -879,7 +860,7 @@ Both measures fall slightly as the window moves forward, suggesting that US weal
 
 But the decline is small, and these matrices are estimated from samples of a few thousand families.
 
-As in {doc}`bayes_intro`, we should ask how much of the difference could be due to sampling variation alone.
+As in [](bayes_intro.md), we should ask how much of the difference could be due to sampling variation alone.
 
 {cite:t}`carroll2026mobility` address this question and find that, at this horizon, the decline is not statistically significant.
 

@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 11.%s
+exports:
+  - id: time_series-notebook
+    format: ipynb
+    output: exports/time_series.ipynb
+downloads:
+  - id: time_series-notebook
+    title: Notebook (ipynb)
 ---
 
 # Time Series and Forecasting
@@ -67,12 +76,8 @@ rate = data['IRSTCI01IDM156N']
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Overnight interbank rate in Indonesia since 1990
-    name: fig:ts-indonesia-rate
----
+:label: fig:ts-indonesia-rate
+:caption: Overnight interbank rate in Indonesia since 1990
 fig, ax = plt.subplots()
 ax.plot(rate)
 ax.set_xlabel('year')
@@ -91,12 +96,8 @@ Short-term interest rates rose from about 11 percent in mid-1997 to a peak of 71
 The spike is so large that it hides the rest of the series, so let's also look at the period since 2000.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Overnight interbank rate in Indonesia since 2000
-    name: fig:ts-indonesia-rate-2000
----
+:label: fig:ts-indonesia-rate-2000
+:caption: Overnight interbank rate in Indonesia since 2000
 fig, ax = plt.subplots()
 ax.plot(rate['2000':])
 ax.set_xlabel('year')
@@ -117,7 +118,7 @@ A useful forecasting model would need to replicate these dynamics.
 
 ### Unemployment in the US
 
-Our second series is the US unemployment rate, which we met previously in {doc}`working_with_data`.
+Our second series is the US unemployment rate, which we met previously in [](working_with_data.md).
 
 The data are monthly and [seasonally
 adjusted](https://en.wikipedia.org/wiki/Seasonal_adjustment), so that regular
@@ -131,12 +132,8 @@ unemp = data['UNRATE']
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Unemployment rate in the US since 1948
-    name: fig:ts-us-unemp
----
+:label: fig:ts-us-unemp
+:caption: Unemployment rate in the US since 1948
 fig, ax = plt.subplots()
 ax.plot(unemp)
 ax.set_xlabel('year')
@@ -169,12 +166,8 @@ gdp = data['NYGDPPCAPKDMYS']
 The series grows roughly exponentially, so we plot log GDP rather than GDP itself.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Log real GDP per person in Malaysia since 1960
-    name: fig:ts-malaysia-gdp
----
+:label: fig:ts-malaysia-gdp
+:caption: Log real GDP per person in Malaysia since 1960
 log_gdp = np.log(gdp)
 
 fig, ax = plt.subplots()
@@ -197,12 +190,8 @@ A common remedy is to transform the series, for example by taking growth rates o
 To this end, we now look at the growth rate, measured as the percent change year-on-year.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Growth rate of real GDP per person in Malaysia
-    name: fig:ts-malaysia-growth
----
+:label: fig:ts-malaysia-growth
+:caption: Growth rate of real GDP per person in Malaysia
 growth = gdp.pct_change().dropna() * 100
 
 fig, ax = plt.subplots()
@@ -254,12 +243,8 @@ for series_id, name in assets.items():
 Here are the four series of returns.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Daily returns on four assets since 2006
-    name: fig:ts-asset-returns
----
+:label: fig:ts-asset-returns
+:caption: Daily returns on four assets since 2006
 fig, axes = plt.subplots(4, 1, figsize=(8, 10), sharex=True)
 for ax, (name, r) in zip(axes, returns.items()):
     ax.plot(r, lw=0.5)
@@ -293,7 +278,7 @@ This section reviews standard ways to summarize a time series.
 
 ### Mean and standard deviation
 
-In {doc}`observed_distributions`, we summarized data sets using sample moments,
+In [](observed_distributions.md), we summarized data sets using sample moments,
 such as the sample mean and the sample standard deviation.
 
 For example, the heights of US adult women have a sample mean of about 160 cm
@@ -306,12 +291,8 @@ For time series, these statistics may or may not be useful.
 For example, let's plot the log of GDP per person in Malaysia, together with its sample mean.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Log GDP per person in Malaysia and its sample mean
-    name: fig:ts-log-gdp-mean
----
+:label: fig:ts-log-gdp-mean
+:caption: Log GDP per person in Malaysia and its sample mean
 fig, ax = plt.subplots()
 ax.plot(log_gdp, label='log GDP per person')
 ax.axhline(log_gdp.mean(), color='black', ls='--', label='sample mean')
@@ -325,12 +306,8 @@ The sample mean tells us very little: it provides no guide to the level in a typ
 Now let's do the same for the growth rate, adding lines one standard deviation above and below the mean.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Growth rate of GDP per person in Malaysia, with its sample mean and one standard deviation either side
-    name: fig:ts-growth-mean
----
+:label: fig:ts-growth-mean
+:caption: Growth rate of GDP per person in Malaysia, with its sample mean and one standard deviation either side
 m, s = growth.mean(), growth.std()
 
 fig, ax = plt.subplots()
@@ -368,12 +345,8 @@ The sample mean and other sample moments ignore the order in which observations 
 Indeed, if we shuffle the US unemployment series, putting its values in a random order, we get a very different series:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: US unemployment and the same values in random order
-    name: fig:ts-unemp-shuffled
----
+:label: fig:ts-unemp-shuffled
+:caption: US unemployment and the same values in random order
 rng = np.random.default_rng(1234)
 unemp_shuffled = pd.Series(rng.permutation(unemp.values), index=unemp.index)
 fig, axes = plt.subplots(2, 1, figsize=(8, 6), sharex=True, sharey=True)
@@ -403,12 +376,8 @@ observation $x_{t+1}$ against the one before it, $x_t$.
 Here are lag plots for US unemployment, its shuffled version and the daily returns on the Nikkei 225.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Each observation against the one before it
-    name: fig:ts-lag-plots
----
+:label: fig:ts-lag-plots
+:caption: Each observation against the one before it
 nikkei = returns['Nikkei 225']
 lag_plot_series = {'US unemployment': unemp,
                    'shuffled unemployment': unemp_shuffled,
@@ -434,14 +403,14 @@ For unemployment, the points lie close to this line: this month's rate is a very
 For the shuffled series, the points form a shapeless cloud.
 
 The returns also form a cloud, so we can't see an obvious relationship between
-past and present --- although there is one, which we'll discuss below.
+past and present — although there is one, which we'll discuss below.
 
 #### Autocorrelation
 
 One statistic related to the relationship shown in lag plots is [autocorrelation](https://en.wikipedia.org/wiki/Autocorrelation).
 
 Given a time series $x_1, \ldots, x_n$, the *sample autocorrelation at lag $k$* is
-the sample correlation, as defined in {doc}`bivariate_dist`, between the pairs
+the sample correlation, as defined in [](bivariate_dist.md), between the pairs
 
 $$
 (x_1, x_{1+k}), \; (x_2, x_{2+k}), \; \ldots, \; (x_{n-k}, x_n)
@@ -489,12 +458,8 @@ def plot_acf(x, max_lag, ax):
 Here are the ACFs for our three series, up to a lag of 24 (months for unemployment, trading days for the returns).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Autocorrelation functions
-    name: fig:ts-acf
----
+:label: fig:ts-acf
+:caption: Autocorrelation functions
 fig, axes = plt.subplots(3, 1, figsize=(8, 8), sharey=True)
 for ax, (name, x) in zip(axes, lag_plot_series.items()):
     plot_acf(x, 24, ax)
@@ -550,7 +515,7 @@ Rolling means are often used to reveal patterns that are hidden by noise or by
 regular cycles.
 
 As an example, let's look at the daily mean temperature in Tokyo since 1940,
-from the same source as in {doc}`prediction`.
+from the same source as in [](prediction.md).
 
 ```{code-cell} ipython3
 weather_url = ('https://archive-api.open-meteo.com/v1/archive'
@@ -564,12 +529,8 @@ temp = weather.iloc[:, 0].dropna()    # the first entry is missing
 The next figure shows the daily data with a rolling mean over 365 days, and then the rolling mean on its own.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Daily mean temperature in Tokyo and its 365-day rolling mean
-    name: fig:ts-tokyo-rolling
----
+:label: fig:ts-tokyo-rolling
+:caption: Daily mean temperature in Tokyo and its 365-day rolling mean
 temp_rolling = temp.rolling(365).mean()
 
 fig, axes = plt.subplots(2, 1, figsize=(8, 7), sharex=True)
@@ -598,12 +559,8 @@ Now let's turn to returns and consider the rolling standard deviation.
 The next figure shows the standard deviation of each asset's returns over a rolling window of 60 trading days (about three months), together with the standard deviation over the full sample.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Rolling standard deviation of daily returns, 60-day window
-    name: fig:ts-rolling-std
----
+:label: fig:ts-rolling-std
+:caption: Rolling standard deviation of daily returns, 60-day window
 fig, axes = plt.subplots(4, 1, figsize=(8, 10), sharex=True)
 for ax, (name, r) in zip(axes, returns.items()):
     ax.plot(r.rolling(60).std(), label='rolling standard deviation')
@@ -676,12 +633,8 @@ def simulate_ar1(a, b, c, x0, T, num_paths=1, seed=1234):
 Let's see what happens when we vary $a$, holding the shock sequence fixed and setting $b = 0$, $c = 1$.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: AR(1) paths for different values of $a$, with the same shocks
-    name: fig:ts-ar1-a
----
+:label: fig:ts-ar1-a
+:caption: AR(1) paths for different values of $a$, with the same shocks
 a_values = (0.0, 0.5, 0.9, 0.99)
 
 fig, axes = plt.subplots(len(a_values), 1, figsize=(8, 9), sharex=True)
@@ -707,12 +660,8 @@ one period to the next, but economic series rarely behave this way.)
 Next let's look at $b$, setting $a = 0.9$, $b = 1$ and $c = 1$, and starting the series at zero.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: An AR(1) path with $a = 0.9$, $b = 1$ and $c = 1$, starting at zero
-    name: fig:ts-ar1-b
----
+:label: fig:ts-ar1-b
+:caption: An AR(1) path with $a = 0.9$, $b = 1$ and $c = 1$, starting at zero
 x = simulate_ar1(a=0.9, b=1, c=1, x0=0, T=400)
 sd = np.sqrt(1 / (1 - 0.9**2))     # explained below
 
@@ -727,7 +676,7 @@ ax.set_xlabel('$t$')
 plt.show()
 ```
 
-The series climbs from zero and then fluctuates around 10 (the dashed line) --- not around $b = 1$.
+The series climbs from zero and then fluctuates around 10 (the dashed line) — not around $b = 1$.
 
 Without shocks, the series would settle at the value $x^*$ that solves $x^* = a x^* + b$, which is
 
@@ -795,12 +744,8 @@ When $|a| < 1$, by contrast, old shocks and the starting point eventually stop m
 To see the difference this makes, the next figure shows 50 paths of a random walk and 50 paths of an AR(1) model with $a = 0.9$, all starting at zero.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Fifty paths of a random walk and of an AR(1) model with $a = 0.9$
-    name: fig:ts-rw-vs-ar1
----
+:label: fig:ts-rw-vs-ar1
+:caption: Fifty paths of a random walk and of an AR(1) model with $a = 0.9$
 T, num_paths = 200, 50
 paths = {'random walk ($a = 1$)': simulate_ar1(1.0, 0, 1, 0, T, num_paths),
          'AR(1) with $a = 0.9$': simulate_ar1(0.9, 0, 1, 0, T, num_paths)}
@@ -832,12 +777,8 @@ the model with $a = 0.9$, $b = 1$ and $c = 1$.
 We simulate paths once from $X_0 = 0$ and once from $X_0 = 20$, and look at the histogram of $X_t$ across paths at several dates.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Distribution of $X_t$ across 10,000 simulated paths, from two starting points
-    name: fig:ts-ar1-dist-dynamics
----
+:label: fig:ts-ar1-dist-dynamics
+:caption: Distribution of $X_t$ across 10,000 simulated paths, from two starting points
 a, b, c = 0.9, 1, 1
 T, num_paths = 51, 10_000
 dates = (1, 2, 5, 10, 25, 50)
@@ -869,7 +810,7 @@ random variables, so it is normal.
 
 As a normal random variable, its distribution is pinned down by its mean $\mu_t$ and variance $v_t$.
 
-Applying the rules for $Y = aX + b + W$ from {doc}`bivariate_dist` to $X_{t+1} =
+Applying the rules for $Y = aX + b + W$ from [](bivariate_dist.md) to $X_{t+1} =
 a X_t + b + c W_{t+1}$, where the shock $W_{t+1}$ is independent of $X_t$, gives
 
 $$
@@ -895,12 +836,8 @@ The mean converges to 10 and the variance to about 5.26.
 Let's check that these exact distributions match the simulation.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Simulated distributions of $X_t$ and exact normal densities (lines) when $X_0 = 20$ 
-    name: fig:ts-ar1-dist-exact
----
+:label: fig:ts-ar1-dist-exact
+:caption: Simulated distributions of $X_t$ and exact normal densities (lines) when $X_0 = 20$
 x = simulate_ar1(a, b, c, 20, T, num_paths)
 grid = np.linspace(0, 25, 300)
 
@@ -980,12 +917,8 @@ also with $a$, since a more persistent series accumulates more past shocks.
 The next figure shows the stationary density for three values of $a$, with $b = 0$ and $c = 1$.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Stationary densities of the AR(1) model with $b = 0$ and $c = 1$
-    name: fig:ts-ar1-stationary-densities
----
+:label: fig:ts-ar1-stationary-densities
+:caption: Stationary densities of the AR(1) model with $b = 0$ and $c = 1$
 grid = np.linspace(-20, 20, 400)
 
 fig, ax = plt.subplots()
@@ -1007,7 +940,7 @@ the series rises as $a$ rises from 0.5 to 0.99.
 
 The stationary distribution also tells us what the autocorrelation function should look like.
 
-Suppose that $X_t$ has the stationary distribution, with variance $v^*$, and recall from {doc}`bivariate_dist` that if $Y = aX + b + W$, with $W$ independent of $X$, then
+Suppose that $X_t$ has the stationary distribution, with variance $v^*$, and recall from [](bivariate_dist.md) that if $Y = aX + b + W$, with $W$ independent of $X$, then
 
 $$
 \mathrm{Corr}(X, Y) = \frac{a \sigma_X}{\sqrt{a^2 \sigma_X^2 + \sigma_W^2}}
@@ -1035,12 +968,8 @@ Since both $X_t$ and $X_{t+k}$ have variance $v^*$, their correlation is $a^k v^
 The next figure compares the ACF of US unemployment with $a^k$, where $a \approx 0.97$ is the lag-1 autocorrelation of the data.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: ACF of US unemployment and the ACF implied by an AR(1) model
-    name: fig:ts-unemp-acf-ar1
----
+:label: fig:ts-unemp-acf-ar1
+:caption: ACF of US unemployment and the ACF implied by an AR(1) model
 a_unemp = unemp.autocorr()
 lags = np.arange(1, 49)
 
@@ -1060,7 +989,7 @@ Richer models, such as the AR(2) model in the exercises, can capture this more c
 
 ### The law of large numbers
 
-In {doc}`observed_distributions` we met the law of large numbers: the sample mean of independent draws converges to the population mean.
+In [](observed_distributions.md) we met the law of large numbers: the sample mean of independent draws converges to the population mean.
 
 We also saw, in {ref}`observed_distributions:independence`, that independence
 matters: if every observation is a copy of the same draw, the sample mean never
@@ -1101,12 +1030,8 @@ But dependence slows convergence.
 The next figure shows running averages of five paths for $a = 0.5$ and for $a = 0.98$, with $b = 0$ and $c = \sqrt{1 - a^2}$, so that in both cases the stationary distribution is standard normal and the only difference is persistence.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Running averages of five AR(1) paths, with the same stationary distribution
-    name: fig:ts-ar1-lln
----
+:label: fig:ts-ar1-lln
+:caption: Running averages of five AR(1) paths, with the same stationary distribution
 T, num_paths = 2000, 5
 n = np.arange(1, T + 1)
 
@@ -1165,7 +1090,7 @@ def simulate_garch(omega, alpha, beta, T, seed=1234):
 ```
 
 We estimate the parameters from the Nikkei returns by maximum likelihood, as in
-{doc}`mle_intro`.
+[](mle_intro.md).
 
 Given values of $\omega$, $\alpha$ and $\beta$, the volatility recursion gives
 $\sigma_t$ for every day, and each return is then normal with standard deviation
@@ -1199,12 +1124,8 @@ print(f'omega = {omega:.3f}, alpha = {alpha:.3f}, beta = {beta:.3f}')
 The next figure compares the Nikkei returns with returns simulated from the fitted model.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Daily Nikkei 225 returns and returns simulated from the fitted GARCH model
-    name: fig:ts-garch
----
+:label: fig:ts-garch
+:caption: Daily Nikkei 225 returns and returns simulated from the fitted GARCH model
 garch = pd.Series(simulate_garch(omega, alpha, beta, len(nikkei)))
 series = {'Nikkei 225': pd.Series(nikkei.values), 'GARCH': garch}
 
@@ -1284,12 +1205,8 @@ So a band of two standard deviations around the forecast widens at first and the
 The next figure shows the forecast for the next three years.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: US unemployment, with AR(1) forecasts and a band of two standard deviations
-    name: fig:ts-unemp-forecast
----
+:label: fig:ts-unemp-forecast
+:caption: US unemployment, with AR(1) forecasts and a band of two standard deviations
 h = np.arange(1, 37)
 forecast = a_hat**h * unemp.iloc[-1] + b_hat * (1 - a_hat**h) / (1 - a_hat)
 sd = c_hat * np.sqrt((1 - a_hat**(2 * h)) / (1 - a_hat**2))
@@ -1311,13 +1228,13 @@ The forecast drifts toward the stationary mean (dashed line), while the band wid
 
 For a random walk, by contrast, the forecast is today's value at every horizon, and the band widens without bound.
 
-These bands also treat the estimates as the true parameters, so they understate the uncertainty; {doc}`bayes_intro` shows one way to account for it.
+These bands also treat the estimates as the true parameters, so they understate the uncertainty; [](bayes_intro.md) shows one way to account for it.
 
 ### Evaluating forecasts
 
 How good are these forecasts?
 
-In {doc}`prediction` we judged a model by its errors on data not used to fit it, often choosing the held-out data at random.
+In [](prediction.md) we judged a model by its errors on data not used to fit it, often choosing the held-out data at random.
 
 With time series, a random choice would let us use, say, 2021 to forecast 2020, which a real forecaster cannot do.
 
@@ -1386,12 +1303,8 @@ test = pd.DataFrame({'forecast': np.sqrt(sigma2), 'return': r},
 We sort the test days into ten groups by forecast volatility, and compare the average forecast in each group with the realized standard deviation of returns.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: GARCH volatility forecasts and realized volatility, Nikkei 225, 2016 onward
-    name: fig:ts-vol-forecast
----
+:label: fig:ts-vol-forecast
+:caption: GARCH volatility forecasts and realized volatility, Nikkei 225, 2016 onward
 groups = pd.qcut(test['forecast'], 10)
 binned = test.groupby(groups, observed=True).agg(
     forecast=('forecast', 'mean'),
@@ -1418,11 +1331,11 @@ So what can be forecast depends on the question: the sign of the next move is un
 
 Every forecast in this lecture rests on assumptions, such as that the parameters stay fixed and that future shocks resemble past ones.
 
-As we discussed in {doc}`prediction`, prediction is impossible without assumptions, and forecasting, which extends a model beyond the period of the data, depends on them heavily.
+As we discussed in [](prediction.md), prediction is impossible without assumptions, and forecasting, which extends a model beyond the period of the data, depends on them heavily.
 
 A striking example is discussed in [this post](https://kucharski.substack.com/p/is-doomsday-three-weeks-away) by Adam Kucharski.
 
-In 1960, a model of world population growth published in *Science* fitted the historical data remarkably well, yet it implied that the population would become infinite in November 2026 --- the "doomsday" of the title.
+In 1960, a model of world population growth published in *Science* fitted the historical data remarkably well, yet it implied that the population would become infinite in November 2026 — the "doomsday" of the title.
 
 The model's good fit said nothing about whether its assumption of ever-faster growth would continue to hold, and it did not.
 
@@ -1616,7 +1529,7 @@ The reason is that $X_t$ is a weighted sum of past shocks, with weights $a^j$.
 
 When $a$ is small, a few recent shocks dominate the sum, and $X_t$ inherits their skewness.
 
-When $a$ is close to 1, many shocks have similar weights, and a sum of many independent shocks is approximately normal, by the [central limit theorem](https://en.wikipedia.org/wiki/Central_limit_theorem) mentioned in {doc}`bayes_intro`.
+When $a$ is close to 1, many shocks have similar weights, and a sum of many independent shocks is approximately normal, by the [central limit theorem](https://en.wikipedia.org/wiki/Central_limit_theorem) mentioned in [](bayes_intro.md).
 
 ```{solution-end}
 ```

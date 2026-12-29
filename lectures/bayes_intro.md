@@ -9,11 +9,20 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 9.%s
+exports:
+  - id: bayes_intro-notebook
+    format: ipynb
+    output: exports/bayes_intro.ipynb
+downloads:
+  - id: bayes_intro-notebook
+    title: Notebook (ipynb)
 ---
 
 # Bayesian Estimation and Uncertainty
 
-In {doc}`mle_intro` we estimated the default probability on a set of loans by maximum likelihood.
+In [](mle_intro.md) we estimated the default probability on a set of loans by maximum likelihood.
 
 The result was a single number, and a natural next question is how sure we should be about it.
 
@@ -55,9 +64,9 @@ ax.axis('off')
 plt.show()
 ```
 
-We will develop these ideas through the loan example from {doc}`mle_intro`, now set in development finance: estimating the default rate on a new type of loan.
+We will develop these ideas through the loan example from [](mle_intro.md), now set in development finance: estimating the default rate on a new type of loan.
 
-Along the way we will meet conditional probability and Bayes' law, and use the Bernoulli, binomial and beta distributions from {doc}`prob_dist`.
+Along the way we will meet conditional probability and Bayes' law, and use the Bernoulli, binomial and beta distributions from [](prob_dist.md).
 
 At the end of the lecture we discuss how to read the measures of uncertainty that appear in reports and papers, such as standard errors, confidence intervals and p-values.
 
@@ -179,7 +188,7 @@ The bank makes a series of small loans (microloans).
 
 Each loan either defaults or is repaid.
 
-As in {doc}`mle_intro`, we encode the outcome of loan $i$ as a random variable $Y_i$, where
+As in [](mle_intro.md), we encode the outcome of loan $i$ as a random variable $Y_i$, where
 
 $$
     Y_i =
@@ -199,7 +208,7 @@ $$
     P(Y_i = 0 \mid \theta) = 1 - \theta.
 $$
 
-In other words, each $Y_i$ has the {doc}`Bernoulli distribution <prob_dist>` with parameter $\theta$.
+In other words, each $Y_i$ has the [Bernoulli distribution](prob_dist.md) with parameter $\theta$.
 
 The catch is that the bank does *not* know $\theta$.
 
@@ -207,13 +216,13 @@ Since the market is new, $\theta$ is uncertain.
 
 At the same time, the bank has experience in similar markets, so it does not start from total ignorance.
 
-In {doc}`mle_intro` we treated $\theta$ as a fixed but unknown number, and estimated it from the data alone.
+In [](mle_intro.md) we treated $\theta$ as a fixed but unknown number, and estimated it from the data alone.
 
 The Bayesian approach is instead to describe our beliefs about $\theta$ with a probability density $\pi$ on the interval $[0, 1]$.
 
 This density is called the prior.
 
-One possible option for $\pi$ is to use the {doc}`beta distribution <prob_dist>`, whose density on $[0,1]$ is
+One possible option for $\pi$ is to use the [beta distribution](prob_dist.md), whose density on $[0,1]$ is
 
 $$
     \pi(\theta) = \frac{\theta^{a - 1} (1 - \theta)^{b - 1}}{B(a, b)},
@@ -232,12 +241,8 @@ One nice property of the beta distribution is that, by varying $a$ and $b$, we c
 The four examples below range from "no idea at all" to at least some opinion as to whether $\theta$ is likely to take a low or high value.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Four beta priors for the default probability
-    name: fig:bayes-priors
----
+:label: fig:bayes-priors
+:caption: Four beta priors for the default probability
 θ_grid = np.linspace(0, 1, 500)
 plot_grid = np.linspace(0.001, 0.999, 500)   # avoids the spikes at the endpoints
 params = [(0.5, 0.5), (1, 1), (2, 5), (8, 3)]
@@ -273,7 +278,7 @@ $$
     p(y \mid \theta) = \theta^{y} (1 - \theta)^{1 - y}.
 $$ (eq:bernoulli_lik)
 
-This is the Bernoulli probability from {doc}`mle_intro`, and it gives us the right numbers:
+This is the Bernoulli probability from [](mle_intro.md), and it gives us the right numbers:
 
 * The default outcome $y = 1$ yields $\theta^1 (1-\theta)^0 = \theta$, the probability of a default.
 * The repayment outcome $y = 0$ yields $\theta^0 (1-\theta)^1 = 1 - \theta$, the probability of repayment.
@@ -340,13 +345,9 @@ The idea of the trapezoidal rule is to
 The figure below illustrates this for the integrand $p(y \mid \theta)\, \pi(\theta)$ with $y = 1$, using a coarse grid so the trapezoids are visible.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The trapezoidal rule on a coarse grid
-    name: fig:bayes-trapezoid
-tags: [hide-input]
----
+:label: fig:bayes-trapezoid
+:caption: The trapezoidal rule on a coarse grid
+:tags: [hide-input]
 fine = np.linspace(0, 1, 500)
 integrand = fine * beta.pdf(fine, a_0, b_0)        # θ^1 (1-θ)^0 × prior
 
@@ -400,12 +401,8 @@ def update(y, θ_grid):
 Let's start from our Beta(2, 5) prior and suppose that we observe a single default ($y = 1$).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Prior and posterior after one default
-    name: fig:bayes-one-default
----
+:label: fig:bayes-one-default
+:caption: Prior and posterior after one default
 θ_grid = np.linspace(0, 1, 500)
 prior_vals = pi(θ_grid)
 posterior_vals = update(y=1, θ_grid=θ_grid)
@@ -426,12 +423,8 @@ This makes sense: a default is evidence that $\theta$ might be larger than we th
 If instead the loan had been repaid, the posterior would shift left.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Prior and posterior after one repayment
-    name: fig:bayes-one-repayment
----
+:label: fig:bayes-one-repayment
+:caption: Prior and posterior after one repayment
 posterior_repaid = update(y=0, θ_grid=θ_grid)
 
 fig, ax = plt.subplots()
@@ -457,7 +450,7 @@ This produces a sequence of densities $\pi_0, \pi_1, \pi_2, \ldots$ that capture
 
 Let's simulate a stream of loan outcomes and watch the beliefs evolve.
 
-As in {doc}`mle_intro`, we will generate data from a "true" default rate $\theta^* = 0.15$, which the bank does not know.
+As in [](mle_intro.md), we will generate data from a "true" default rate $\theta^* = 0.15$, which the bank does not know.
 
 ```{code-cell} ipython3
 θ_true = 0.15
@@ -470,12 +463,8 @@ outcomes = (rng.random(n) < θ_true).astype(int)
 Now we iterate the grid update over these outcomes, recording the posterior at a sequence of stages and showing each in its own panel.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The posterior as loans resolve
-    name: fig:bayes-iterate
----
+:label: fig:bayes-iterate
+:caption: The posterior as loans resolve
 snapshots = [0, 1, 2, 3, 5, 8, 12, 16, 20]   # 0 = prior
 
 # Iterate the grid update, saving the density at each snapshot
@@ -555,12 +544,8 @@ Let's verify that this closed form agrees with our numerical computation.
 We overlay the analytical $\text{Beta}(a_0 + 1, b_0)$ posterior on the grid posterior after one default.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Numerical and closed-form posteriors after one default
-    name: fig:bayes-closed-form
----
+:label: fig:bayes-closed-form
+:caption: Numerical and closed-form posteriors after one default
 closed_form = beta.pdf(θ_grid, a_0 + 1, b_0)
 
 fig, ax = plt.subplots()
@@ -588,7 +573,7 @@ $$
     k = \sum_{i=1}^n Y_i.
 $$
 
-The probability of observing exactly $k$ defaults out of $n$ loans is given by the {doc}`binomial distribution <prob_dist>`:
+The probability of observing exactly $k$ defaults out of $n$ loans is given by the [binomial distribution](prob_dist.md):
 
 $$
     p(k \mid \theta) = \binom{n}{k} \theta^{k} (1 - \theta)^{n - k}.
@@ -669,7 +654,7 @@ Given the data, our best estimate of that probability is the posterior mean.
 
 Recall that the posterior is $\text{Beta}(a + k,\ b + n - k)$.
 
-The {doc}`mean of a beta distribution <prob_dist>` $\text{Beta}(\alpha, \beta)$ is $\alpha / (\alpha + \beta)$, so here
+The [mean of a beta distribution](prob_dist.md) $\text{Beta}(\alpha, \beta)$ is $\alpha / (\alpha + \beta)$, so here
 
 $$
     \mathbb{E}[\theta \mid \text{data}] = \frac{a + k}{a + b + n}.
@@ -680,12 +665,8 @@ This is the number the bank should plug into its pricing: to break even, the int
 Let's track how the expected loss, and our uncertainty about it, evolve as loans resolve.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Posterior distributions of the default rate as loans resolve
-    name: fig:bayes-violins
----
+:label: fig:bayes-violins
+:caption: Posterior distributions of the default rate as loans resolve
 cum_defaults = np.cumsum(outcomes)
 loans = np.arange(1, n + 1)
 
@@ -763,12 +744,8 @@ $$
 Let's see how this break-even rate evolves as the loan book grows.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The break-even interest rate as loans resolve
-    name: fig:bayes-rate
----
+:label: fig:bayes-rate
+:caption: The break-even interest rate as loans resolve
 implied_rate = post_mean / (1 - post_mean)
 
 fig, ax = plt.subplots()
@@ -795,7 +772,7 @@ In this section we ask how fast that uncertainty shrinks, how to summarize it in
 
 A natural measure of the spread of the posterior is its standard deviation.
 
-The posterior $\text{Beta}(a + k,\ b + n - k)$ has parameters that sum to $a + b + n$, so the {doc}`variance formula for the beta distribution <prob_dist>` gives
+The posterior $\text{Beta}(a + k,\ b + n - k)$ has parameters that sum to $a + b + n$, so the [variance formula for the beta distribution](prob_dist.md) gives
 
 $$
     \text{Var}[\theta \mid \text{data}]
@@ -815,12 +792,8 @@ So the posterior narrows in proportion to $1 / \sqrt{n}$.
 Let's check this against our simulated loan book, comparing the exact posterior standard deviation with $\sqrt{\theta^* (1 - \theta^*) / n}$.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Posterior standard deviation and the $1 / \sqrt{n}$ rate
-    name: fig:bayes-sd
----
+:label: fig:bayes-sd
+:caption: Posterior standard deviation and the $1 / \sqrt{n}$ rate
 post_sd = beta.std(a_n, b_n)
 
 fig, ax = plt.subplots()
@@ -859,12 +832,8 @@ The bank can now say that, given its prior and the data, the default rate lies i
 The next figure shows how the interval evolves as loans resolve.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Posterior mean and 90% credible interval as loans resolve
-    name: fig:bayes-credible
----
+:label: fig:bayes-credible
+:caption: Posterior mean and 90% credible interval as loans resolve
 lower, upper = beta.ppf([[0.05], [0.95]], a_n, b_n)
 
 fig, ax = plt.subplots()
@@ -886,11 +855,11 @@ The prior matters most when the sample is small: with only a few loans, the inte
 
 Most reports and papers that you read will not report posteriors.
 
-Instead, they will usually report standard errors, confidence intervals and p-values, which come from the frequentist approach that we used in {doc}`mle_intro`.
+Instead, they will usually report standard errors, confidence intervals and p-values, which come from the frequentist approach that we used in [](mle_intro.md).
 
 In that approach, $\theta$ is a fixed number and the estimate $\hat\theta = k / n$ is what varies, since a different sample of loans would give a different estimate.
 
-We saw this variation in the {ref}`simulations <mle_consistency>` in {doc}`mle_intro`.
+We saw this variation in the {ref}`simulations <mle_consistency>` in [](mle_intro.md).
 
 The [standard error](https://en.wikipedia.org/wiki/Standard_error) is the standard deviation of the estimate across these hypothetical repeated samples.
 

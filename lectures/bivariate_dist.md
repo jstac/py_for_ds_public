@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 8.%s
+exports:
+  - id: bivariate_dist-notebook
+    format: ipynb
+    output: exports/bivariate_dist.ipynb
+downloads:
+  - id: bivariate_dist-notebook
+    title: Notebook (ipynb)
 ---
 
 # Bivariate Distributions and Linear Regression
@@ -16,7 +25,7 @@ kernelspec:
 ```{index} single: Bivariate Distributions
 ```
 
-So far we have studied one variable at a time, such as the distribution of house prices, in {doc}`prob_dist`, {doc}`observed_distributions` and {doc}`mle_intro`.
+So far we have studied one variable at a time, such as the distribution of house prices, in [](prob_dist.md), [](observed_distributions.md) and [](mle_intro.md).
 
 Often we are interested in how two variables relate to each other.
 
@@ -38,16 +47,12 @@ import seaborn as sns
 np.set_printoptions(legacy='1.25')   # print scalars as plain numbers
 ```
 
-To motivate what follows, here is a [scatter plot](https://en.wikipedia.org/wiki/Scatter_plot) of the sale prices and floor areas of the Ames houses that we studied in {doc}`observed_distributions`.
+To motivate what follows, here is a [scatter plot](https://en.wikipedia.org/wiki/Scatter_plot) of the sale prices and floor areas of the Ames houses that we studied in [](observed_distributions.md).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House price against floor area
-    name: fig:bivariate-ames-scatter
-tags: [hide-input]
----
+:label: fig:bivariate-ames-scatter
+:caption: House price against floor area
+:tags: [hide-input]
 base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
 url = base + 'ames_house_prices.csv'
 houses = pd.read_csv(url)
@@ -120,12 +125,8 @@ We call $p_X$ and $p_Y$ the [marginal distributions](https://en.wikipedia.org/wi
 In our table, the marginals are the row and column sums, which we plot side by side.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Marginal distributions of size and cost
-    name: fig:bivariate-marginals
----
+:label: fig:bivariate-marginals
+:caption: Marginal distributions of size and cost
 p_X, p_Y = joint.sum(axis=1), joint.sum(axis=0)
 
 fig, axes = plt.subplots(1, 2, sharey=True, figsize=(8, 3.5))
@@ -185,7 +186,7 @@ $$
 
 Independence means that learning the value of $X$ tells us nothing about $Y$.
 
-We have already relied on this idea, informally when we discussed {ref}`the role of independence <observed_distributions:independence>` in {doc}`observed_distributions`, and through the IID assumption in {doc}`mle_intro`.
+We have already relied on this idea, informally when we discussed {ref}`the role of independence <observed_distributions:independence>` in [](observed_distributions.md), and through the IID assumption in [](mle_intro.md).
 
 For example, $X$ and $Y$ in our house table are not independent.
 
@@ -239,7 +240,7 @@ r = \frac{1}{n} \sum_{i=1}^n
     \left( \frac{y_i - \bar y}{s_y} \right)
 $$
 
-where $\bar x$, $\bar y$, $s_x$ and $s_y$ are the sample means and standard deviations, as defined in {doc}`observed_distributions`.
+where $\bar x$, $\bar y$, $s_x$ and $s_y$ are the sample means and standard deviations, as defined in [](observed_distributions.md).
 
 Here is a function that computes $r$ directly from this formula.
 
@@ -300,13 +301,9 @@ def bivariate_normal(μ_x, μ_y, σ_x, σ_y, ρ):
 Here is the density as a surface over the $(x,y)$ plane.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The bivariate normal density surface
-    name: fig:bivariate-normal-surface
-tags: [hide-input]
----
+:label: fig:bivariate-normal-surface
+:caption: The bivariate normal density surface
+:tags: [hide-input]
 x_grid = np.linspace(-3, 3, 100)
 y_grid = np.linspace(-3, 3, 100)
 X_mesh, Y_mesh = np.meshgrid(x_grid, y_grid)
@@ -328,13 +325,9 @@ This is the same kind of bell-shaped hill as the univariate normal density, buil
 It is usually more convenient to look straight down at the hill and draw its [contour lines](https://en.wikipedia.org/wiki/Contour_line), the way a topographic map does.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Bivariate normal contours by correlation
-    name: fig:bivariate-normal-contours
-tags: [hide-input]
----
+:label: fig:bivariate-normal-contours
+:caption: Bivariate normal contours by correlation
+:tags: [hide-input]
 fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharex=True, sharey=True)
 for ax, ρ in zip(axes, (-0.8, 0.0, 0.8)):
     u = bivariate_normal(0, 0, 1, 1, ρ)
@@ -406,12 +399,8 @@ The correlation is driven entirely by the relative size of the signal $a X$ and 
 Let's see this in a picture, fixing $a=1$ and $\sigma_X = 1$ and increasing $\sigma_W$.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Correlation falls as noise grows
-    name: fig:bivariate-signal-noise
----
+:label: fig:bivariate-signal-noise
+:caption: Correlation falls as noise grows
 rng = np.random.default_rng(1234)
 N = 500
 a = 1.0
@@ -448,12 +437,8 @@ $$
 Since the standard normal density is symmetric about zero, flipping the sign of $X$ whenever $|X| \geq 1$ does not change its distribution, so $Y$ is also standard normal.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Normal marginals, but not jointly normal
-    name: fig:bivariate-not-normal
----
+:label: fig:bivariate-not-normal
+:caption: Normal marginals, but not jointly normal
 N = 2000
 x = rng.standard_normal(N)
 y = np.where(np.abs(x) < 1, x, -x)
@@ -495,12 +480,8 @@ that fits these data well, where $\hat y_i$ is the value of $y$ that the line pr
 Let's try two guesses, with the distance from each point to the line drawn in red.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Two lines fitted by hand
-    name: fig:hand-fits
----
+:label: fig:hand-fits
+:caption: Two lines fitted by hand
 def plot_fit(ax, α, β, label):
     "Plot the sales data, the line and the residuals."
     ax.scatter(x, y)
@@ -595,12 +576,8 @@ def ols(x, y):
 Here is the OLS line, drawn in the same way as our two guesses.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The OLS line
-    name: fig:ols-fit
----
+:label: fig:ols-fit
+:caption: The OLS line
 fig, ax = plt.subplots(figsize=(5, 4))
 plot_fit(ax, α_hat, β_hat, rf'$\hat \alpha = {α_hat:.0f}, \hat \beta = {β_hat:.0f}$')
 plt.show()
@@ -613,12 +590,8 @@ Its sum of squared residuals is about 386,000, against about 1.3 million for the
 Let's also check visually that $(\hat \alpha, \hat \beta)$ minimizes $C$, by computing the sum of squared residuals $C(\alpha, \beta)$ on a grid of values and drawing its contour lines.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Contours of the sum of squared residuals
-    name: fig:ssr-contours
----
+:label: fig:ssr-contours
+:caption: Contours of the sum of squared residuals
 def ssr(α, β):
     return ((y - α - β * x)**2).sum()
 
@@ -664,12 +637,8 @@ So OLS estimates the conditional mean when the data are bivariate normal, and it
 Let's fit a line to the house data in logs, which makes both variables closer to normal, as we saw for prices in {numref}`fig:log-price-hist`.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Log price against log area, with the OLS line
-    name: fig:log-ames-ols
----
+:label: fig:log-ames-ols
+:caption: Log price against log area, with the OLS line
 log_area, log_price = np.log(area), np.log(price)
 intercept, slope = ols(log_area, log_price)
 x_vals = np.array([log_area.min(), log_area.max()])
@@ -686,7 +655,7 @@ plt.show()
 (bivariate:ols_mle)=
 ### Least squares and maximum likelihood
 
-In {doc}`mle_intro` we chose parameters by maximizing the likelihood, so it is natural to ask how least squares relates to that approach.
+In [](mle_intro.md) we chose parameters by maximizing the likelihood, so it is natural to ask how least squares relates to that approach.
 
 Suppose that
 
@@ -714,7 +683,7 @@ We cannot observe the errors $\epsilon_i = y_i - \alpha - \beta x_i$, since we d
 
 But if we replace $\alpha$ and $\beta$ by their estimates, we get the residuals $e_i = y_i - \hat \alpha - \hat \beta x_i$, which we can compute.
 
-Maximizing $\ell(\hat \alpha, \hat \beta, \sigma)$ over $\sigma$ is then the problem we solved in {doc}`mle_intro`, with $e_i$ in place of $x_i - \hat \mu$, so
+Maximizing $\ell(\hat \alpha, \hat \beta, \sigma)$ over $\sigma$ is then the problem we solved in [](mle_intro.md), with $e_i$ in place of $x_i - \hat \mu$, so
 
 $$
 \hat \sigma = \left( \frac{1}{n} \sum_{i=1}^n e_i^2 \right)^{1/2}
@@ -741,17 +710,13 @@ $$
 \sum_{i=1}^n | y_i - \alpha - \beta x_i |
 $$
 
-This criterion has no simple formula for its minimizer, so we minimize it numerically with SciPy's `minimize` function, as we did when {ref}`fitting the gamma distribution <mle_numerical>` in {doc}`mle_intro`.
+This criterion has no simple formula for its minimizer, so we minimize it numerically with SciPy's `minimize` function, as we did when {ref}`fitting the gamma distribution <mle_numerical>` in [](mle_intro.md).
 
 To compare the two, suppose that we add one unusual day to the ice-cream data: a hot day when the cart broke down and sales were only 100 dollars.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: OLS and LAD lines with an outlier
-    name: fig:ols-vs-lad
----
+:label: fig:ols-vs-lad
+:caption: OLS and LAD lines with an outlier
 x_new = np.append(x, 30)
 y_new = np.append(y, 100)
 
@@ -782,7 +747,7 @@ plt.show()
 
 One bad day pulls the OLS slope down from about 64 to about 49, while the LAD slope stays at about 62.5, as it was without the outlier.
 
-This is the same contrast as between the mean and the {ref}`median <observed_distributions:quantiles>` in {doc}`observed_distributions`, and indeed LAD estimates the conditional median rather than the conditional mean.
+This is the same contrast as between the mean and the {ref}`median <observed_distributions:quantiles>` in [](observed_distributions.md), and indeed LAD estimates the conditional median rather than the conditional mean.
 
 ## An extended example
 
@@ -808,12 +773,8 @@ len(gdp_life)
 Here are the data, with GDP per capita on both its original scale and a log scale.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Life expectancy against GDP per capita, 2018
-    name: fig:preston-curve
----
+:label: fig:preston-curve
+:caption: Life expectancy against GDP per capita, 2018
 intercept, slope = ols(gdp_life['log_gdppc'], gdp_life['life_expectancy'])
 x_vals = np.array([gdp_life['log_gdppc'].min(), gdp_life['log_gdppc'].max()])
 
@@ -878,12 +839,8 @@ states.head()
 Let's plot the data.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Life expectancy against Trump vote share, by state
-    name: fig:votes-longevity-all
----
+:label: fig:votes-longevity-all
+:caption: Life expectancy against Trump vote share, by state
 fig, ax = plt.subplots()
 ax.scatter(states['trump_share'], states['life_expectancy'], alpha=0.7)
 for _, row in states[states['code'].isin(['DC', 'HI', 'MS'])].iterrows():
@@ -908,12 +865,8 @@ r_all, r_no_dc, slope
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The same data without DC, with the OLS line
-    name: fig:votes-longevity-fit
----
+:label: fig:votes-longevity-fit
+:caption: The same data without DC, with the OLS line
 x_vals = np.array([no_dc['trump_share'].min(), no_dc['trump_share'].max()])
 
 fig, ax = plt.subplots()
@@ -935,7 +888,7 @@ Perhaps less educated people voted for Trump, and lower education is correlated 
 
 Learning about causes takes more than correlation: it takes a research design, such as a [randomized controlled trial](https://en.wikipedia.org/wiki/Randomized_controlled_trial). 
 
-As discussed in {doc}`overview`, some policy questions need only a good prediction, while others need causal evidence of this kind {cite}`kleinberg2015prediction`.
+As discussed in [](overview.md), some policy questions need only a good prediction, while others need causal evidence of this kind {cite}`kleinberg2015prediction`.
 
 ## Exercises
 

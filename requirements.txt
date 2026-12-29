@@ -1,0 +1,2 @@
+# Added to Anaconda's packages in .venv, to build the book (see README.md)
+nodeenv

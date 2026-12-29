@@ -1,0 +1,63 @@
+# MyST / Jupyter Book 2 settings.  To build the book, see ../README.md.
+version: 1
+project:
+  title: Python for Data Science
+  description: Lecture notes for Python for Data Science (DSC1030E / DSC6031E) at the National Graduate Institute for Policy Studies.
+  authors:
+    - name: John Stachurski
+      url: https://johnstachurski.net/
+  keywords: [Python, data science, policy, statistics]
+  license: CC-BY-SA-4.0
+  github: https://github.com/jstac/py_for_ds_public
+  bibliography:
+    - _static/references.bib
+  # Lectures are numbered 1, 2, ... across the parts of the book.  Parts are not
+  # numbered, so lecture titles are at heading level 2.  Figures, equations and
+  # exercises take the lecture number from `numbering: enumerator` at the top of
+  # each lecture, which has to be changed if the lectures are reordered.
+  numbering:
+    title:
+      enabled: true
+      enumerator: '%s'
+    heading_1: false
+    heading_2:
+      enabled: true
+      enumerator: '%s'
+    heading_3:
+      enabled: true
+      enumerator: '%s'
+    heading_4: false
+    heading_5: false
+    heading_6: false
+  toc:
+    - file: intro.md
+    - file: preliminaries.md
+    - title: Getting Started
+      children:
+        - file: overview.md
+        - file: python_ai.md
+        - file: toolkit.md
+        - file: working_with_data.md
+    - title: Distributions and Estimation
+      children:
+        - file: prob_dist.md
+        - file: observed_distributions.md
+        - file: mle_intro.md
+        - file: bivariate_dist.md
+        - file: bayes_intro.md
+    - title: Prediction
+      children:
+        - file: prediction.md
+        - file: time_series.md
+    - title: Inequality, Mobility and Networks
+      children:
+        - file: heavy_tails.md
+        - file: markov_chains.md
+        - file: networks.md
+        - file: wealth_tax.md
+site:
+  # QuantEcon's theme, at a fixed release
+  template: https://github.com/QuantEcon/quantecon-theme.mystmd/releases/download/v3.2.1/quantecon-theme.zip
+  options:
+    favicon: _static/lectures-favicon.ico
+    site_url: https://jstac.github.io/py_for_ds_public/

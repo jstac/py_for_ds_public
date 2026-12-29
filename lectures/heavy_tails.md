@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 12.%s
+exports:
+  - id: heavy_tails-notebook
+    format: ipynb
+    output: exports/heavy_tails.ipynb
+downloads:
+  - id: heavy_tails-notebook
+    title: Notebook (ipynb)
 ---
 
 # Heavy Tails and Inequality
@@ -16,7 +25,7 @@ kernelspec:
 ```{index} single: Heavy Tails; Inequality
 ```
 
-In {doc}`prob_dist` and {doc}`observed_distributions` we met [heavy-tailed](https://en.wikipedia.org/wiki/Heavy-tailed_distribution) distributions, which occasionally produce values far larger than the typical one.
+In [](prob_dist.md) and [](observed_distributions.md) we met [heavy-tailed](https://en.wikipedia.org/wiki/Heavy-tailed_distribution) distributions, which occasionally produce values far larger than the typical one.
 
 It turns out that heavy-tailed distributions play a very important role in policy problems.
 
@@ -41,7 +50,7 @@ np.set_printoptions(legacy='1.25')   # print scalars as plain numbers
 
 ## Heavy tails in financial data
 
-We start with daily returns on the [Nikkei 225](https://en.wikipedia.org/wiki/Nikkei_225), which we studied in {doc}`time_series`.
+We start with daily returns on the [Nikkei 225](https://en.wikipedia.org/wiki/Nikkei_225), which we studied in [](time_series.md).
 
 As before, we read the index from FRED, starting in 2006, and compute the daily return as the percent change in the index.
 
@@ -57,12 +66,8 @@ How do these returns compare with draws from a normal distribution?
 The next figure shows the returns beside the same number of draws from a normal distribution with the same mean and standard deviation.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Daily Nikkei 225 returns and normal draws
-    name: fig:ht-nikkei-normal
----
+:label: fig:ht-nikkei-normal
+:caption: Daily Nikkei 225 returns and normal draws
 rng = np.random.default_rng(1234)
 normal_draws = rng.normal(nikkei.mean(), nikkei.std(), size=len(nikkei))
 
@@ -119,7 +124,7 @@ This was pointed out long ago by {cite:t}`mandelbrot1963variation`, and it holds
 
 ### A distribution with heavier tails
 
-One remedy is to fit a class of distributions with heavier tails, using the method of {doc}`mle_intro`.
+One remedy is to fit a class of distributions with heavier tails, using the method of [](mle_intro.md).
 
 A common choice is the [Student's t distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
 
@@ -132,12 +137,8 @@ As $\nu$ grows, the t distribution approaches the normal distribution.
 The next figure shows densities for two values of $\nu$, together with the normal density, on a logarithmic vertical scale so that the tails are visible.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of t and normal distributions
-    name: fig:ht-t-densities
----
+:label: fig:ht-t-densities
+:caption: Densities of t and normal distributions
 x_grid = np.linspace(-8, 8, 400)
 
 fig, ax = plt.subplots()
@@ -165,7 +166,7 @@ amazon_prices = pd.read_csv(url, index_col='date', parse_dates=True)['close']
 returns = amazon_prices.pct_change().dropna() * 100
 ```
 
-As for the gamma distribution in {doc}`mle_intro`, there is no formula for the maximum likelihood estimates, so we use the `fit` method, which maximizes the log likelihood numerically.
+As for the gamma distribution in [](mle_intro.md), there is no formula for the maximum likelihood estimates, so we use the `fit` method, which maximizes the log likelihood numerically.
 
 ```{code-cell} ipython3
 ν_hat, loc_hat, scale_hat = scipy.stats.t.fit(returns)
@@ -179,7 +180,7 @@ For comparison, we also fit a normal distribution, whose maximum likelihood esti
 normal_fit = scipy.stats.norm(returns.mean(), returns.std())
 ```
 
-To judge the two fits, we use the {ref}`Q-Q plot <observed_distributions:qq>` function from {doc}`observed_distributions`.
+To judge the two fits, we use the {ref}`Q-Q plot <observed_distributions:qq>` function from [](observed_distributions.md).
 
 ```{code-cell} ipython3
 def qq_plot(sample, u, ax):
@@ -197,12 +198,8 @@ def qq_plot(sample, u, ax):
 The next figure compares the two fits.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Amazon returns against fitted normal and t distributions
-    name: fig:ht-qq-amazon
----
+:label: fig:ht-qq-amazon
+:caption: Amazon returns against fitted normal and t distributions
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 for ax, u, title in zip(axes, (normal_fit, t_fit), ('normal', 't')):
     qq_plot(returns, u, ax)
@@ -236,7 +233,7 @@ For variables like these, one particular kind of heavy tail turns up again and a
 (heavy_tails:pareto_tails)=
 ### Pareto tails
 
-Recall from {doc}`prob_dist` that the Pareto distribution with tail index $\alpha$ and minimum value $\bar x$ satisfies
+Recall from [](prob_dist.md) that the Pareto distribution with tail index $\alpha$ and minimum value $\bar x$ satisfies
 
 $$
 \mathbb P\{X > x\} = \left( \frac{\bar x}{x} \right)^\alpha
@@ -264,7 +261,7 @@ $$
 
 So, if we plot the probability of exceeding $x$ against $x$ with both axes on logarithmic scales, a Pareto tail appears as a straight line with slope $-\alpha$.
 
-We saw this in {numref}`fig:light-heavy-tails` of {doc}`prob_dist`, where the Pareto tail was a straight line while the exponential tail plunged toward zero.
+We saw this in {numref}`fig:light-heavy-tails` of [](prob_dist.md), where the Pareto tail was a straight line while the exponential tail plunged toward zero.
 
 The function $x \mapsto \mathbb P\{X > x\}$ is called the counter CDF, or CCDF, since it equals one minus the CDF (SciPy calls it the survival function, `sf`).
 
@@ -286,12 +283,8 @@ def empirical_ccdf(data):
 Here are empirical CCDFs for 1,000 draws from each of three distributions on log-log axes.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Empirical CCDFs of simulated data
-    name: fig:ht-ccdf-simulated
----
+:label: fig:ht-ccdf-simulated
+:caption: Empirical CCDFs of simulated data
 n = 1000
 samples = {'exponential': rng.exponential(size=n),
            'lognormal': np.exp(rng.standard_normal(n)),
@@ -310,7 +303,7 @@ plt.show()
 
 The Pareto draws lie close to a straight line.
 
-The exponential CCDF plunges, as in {doc}`prob_dist`.
+The exponential CCDF plunges, as in [](prob_dist.md).
 
 The lognormal case is in between: the lognormal distribution is heavy-tailed, but it does not have a Pareto tail, so its CCDF bends downward, though more slowly than the exponential one.
 
@@ -341,12 +334,8 @@ cross_sections = {
 For each data set we plot the empirical CCDF on log-log axes, and add a regression line fitted to the logged points.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Empirical CCDFs of economic cross-sections
-    name: fig:ht-ccdf-data
----
+:label: fig:ht-ccdf-data
+:caption: Empirical CCDFs of economic cross-sections
 fig, axes = plt.subplots(2, 2, figsize=(10, 8))
 for ax, (name, data) in zip(axes.flatten(), cross_sections.items()):
     x, fraction = empirical_ccdf(data)
@@ -365,24 +354,24 @@ In every case the points lie close to a straight line, so all four distributions
 
 The slopes lie between about $-1.1$ and $-1.5$, so the tail indices are between about 1.1 and 1.5.
 
-These are very heavy tails, comparable to the Pareto distribution with tail index 1.5 in {doc}`observed_distributions`, whose mean is finite but whose variance is infinite.
+These are very heavy tails, comparable to the Pareto distribution with tail index 1.5 in [](observed_distributions.md), whose mean is finite but whose variance is infinite.
 
 
-There is a large literature on power laws in economics --- see, for example,
+There is a large literature on power laws in economics — see, for example,
 {cite:t}`gabaix2016power` for an introduction and {cite:t}`axtell2001zipf` for
 firm size.
 
 Pareto tails are also used to correct household surveys, which tend to miss the
-very rich --- see {cite:t}`tao2026quantifying` for an application to wealth in
+very rich — see {cite:t}`tao2026quantifying` for an application to wealth in
 China.
 
 ### Estimation
 
 One way to estimate $\alpha$ is to run a regression on a log-log plot, as we did just above.
 
-A better method is {doc}`maximum likelihood <mle_intro>`, which tends to be more accurate.
+A better method is [maximum likelihood](mle_intro.md), which tends to be more accurate.
 
-{doc}`Later, <wealth_tax>`, we will use maximum likelihood to estimate the tail of the US wealth distribution.
+[Later,](wealth_tax.md), we will use maximum likelihood to estimate the tail of the US wealth distribution.
 
 
 ### A light-tailed counterexample
@@ -392,12 +381,8 @@ Not every economic distribution is heavy-tailed.
 Here is the empirical CCDF of GDP per capita across countries in 2024, from the [World Bank](https://data.worldbank.org/indicator/NY.GDP.PCAP.CD).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Empirical CCDF of GDP per capita across countries
-    name: fig:ht-ccdf-gdppc
----
+:label: fig:ht-ccdf-gdppc
+:caption: Empirical CCDF of GDP per capita across countries
 url = book_data + 'heavy_tails/gdp_per_capita_2024.csv'
 gdppc = pd.read_csv(url)
 
@@ -427,7 +412,7 @@ Insurance companies pool the risks of many policyholders, banks lend to many bor
 
 The idea rests on the law of large numbers: the average of many independent outcomes is close to its mean, even when each outcome on its own is very uncertain.
 
-But, as we saw in {doc}`observed_distributions`, when tails are heavy the law of large numbers works slowly, and when the mean is infinite it fails altogether.
+But, as we saw in [](observed_distributions.md), when tails are heavy the law of large numbers works slowly, and when the mean is infinite it fails altogether.
 
 So, with heavy tails, pooling and diversification reduce risk by much less than standard calculations suggest.
 
@@ -454,11 +439,11 @@ The largest 1% of exponential draws hold about 5% of the total, not much more th
 
 The largest 1% of Pareto draws hold more than a quarter of the total.
 
-If these draws were the wealth of households, the second number would be the share of total wealth held by the richest 1% --- a measure of inequality called a top share, which we study below.
+If these draws were the wealth of households, the second number would be the share of total wealth held by the richest 1% — a measure of inequality called a top share, which we study below.
 
 This is why heavy tails matter for policy.
 
-For example, the revenue from a tax on the rich depends heavily on the upper tail of the wealth distribution, as we will see in {doc}`wealth_tax`.
+For example, the revenue from a tax on the rich depends heavily on the upper tail of the wealth distribution, as we will see in [](wealth_tax.md).
 
 
 
@@ -529,12 +514,8 @@ def lorenz_curve(w):
 Let's draw 2,000 values from a lognormal distribution, treat them as household wealth, and plot the Lorenz curve.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Lorenz curve of simulated wealth data
-    name: fig:ht-lorenz-simulated
----
+:label: fig:ht-lorenz-simulated
+:caption: Lorenz curve of simulated wealth data
 sample = np.exp(rng.standard_normal(2000))
 x, y = lorenz_curve(sample)
 y_80 = np.interp(0.8, x, y)              # the value of L at 0.8
@@ -584,7 +565,7 @@ years = scf['year'].unique()
 years
 ```
 
-Because SCF+ is a survey, each household carries a weight, as in the {ref}`household wealth example <observed_distributions:weighted>` of {doc}`observed_distributions`.
+Because SCF+ is a survey, each household carries a weight, as in the {ref}`household wealth example <observed_distributions:weighted>` of [](observed_distributions.md).
 
 So we redefine `lorenz_curve` to accept weights, which it uses when they are given; without weights it gives the same answer as before.
 
@@ -617,12 +598,8 @@ def lorenz_curve(w, weights=None):
 Here are the Lorenz curves for 2016, computed with the survey weights.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Lorenz curves for the US, 2016
-    name: fig:ht-lorenz-us
----
+:label: fig:ht-lorenz-us
+:caption: Lorenz curves for the US, 2016
 scf_2016 = scf[scf['year'] == 2016]
 variables = {'n_wealth': 'net wealth',
              't_income': 'total income',
@@ -666,12 +643,8 @@ The most popular such number is the [Gini coefficient](https://en.wikipedia.org/
 The Gini coefficient $G$ is twice the area between the line of equality and the Lorenz curve, which is shaded in the next figure.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The Gini coefficient
-    name: fig:ht-gini-area
----
+:label: fig:ht-gini-area
+:caption: The Gini coefficient
 x, y = lorenz_curve(sample)
 
 fig, ax = plt.subplots()
@@ -743,12 +716,8 @@ How is the Gini coefficient related to the tail of the distribution?
 The next code computes the Gini coefficient of 100,000 Pareto draws, for a range of tail indices.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Gini coefficients of Pareto samples
-    name: fig:ht-gini-pareto
----
+:label: fig:ht-gini-pareto
+:caption: Gini coefficients of Pareto samples
 α_vals = np.linspace(1.1, 4, 15)
 ginis = [gini_coefficient(scipy.stats.pareto(α).rvs(100_000, random_state=rng))
          for α in α_vals]
@@ -783,12 +752,8 @@ Its estimates come from household surveys, some of which measure consumption rat
 Let's look at the most recent estimate for each country.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Most recent Gini coefficients of income across countries
-    name: fig:ht-gini-hist
----
+:label: fig:ht-gini-hist
+:caption: Most recent Gini coefficients of income across countries
 latest = gini_wb.sort_values('year').groupby('country').last()
 
 fig, ax = plt.subplots()
@@ -812,12 +777,8 @@ The least equal countries are mostly in southern Africa.
 Now let's compare several countries over time.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Gini coefficients of income over time
-    name: fig:ht-gini-countries
----
+:label: fig:ht-gini-countries
+:caption: Gini coefficients of income over time
 countries = ['United States', 'United Kingdom', 'Norway', 'Brazil']
 
 fig, ax = plt.subplots()
@@ -860,12 +821,8 @@ gini_us = pd.DataFrame(gini_us).T
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Gini coefficients of US wealth and income
-    name: fig:ht-gini-us
----
+:label: fig:ht-gini-us
+:caption: Gini coefficients of US wealth and income
 fig, ax = plt.subplots()
 for column in gini_us.columns:
     ax.plot(gini_us.index, gini_us[column], marker='o', lw=2, label=column)
@@ -924,12 +881,8 @@ top_us = pd.DataFrame(top_us).T
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Top 10% shares in the US
-    name: fig:ht-top-shares-us
----
+:label: fig:ht-top-shares-us
+:caption: Top 10% shares in the US
 fig, ax = plt.subplots()
 for column in top_us.columns:
     ax.plot(top_us.index, top_us[column], marker='o', lw=2, label=column)
@@ -945,7 +898,7 @@ The top 10% share of income has risen faster, from about a third to nearly half.
 
 The top shares tell the same story as the Gini coefficients, but in terms that are easier to communicate.
 
-The top tail of the wealth distribution, which drives these numbers, is the subject of {doc}`wealth_tax`.
+The top tail of the wealth distribution, which drives these numbers, is the subject of [](wealth_tax.md).
 
 ## Exercises
 
@@ -958,7 +911,7 @@ Claims on different policies are independent, and the expected claim on each pol
 
 The company charges a premium of 3.6 per policy, 20% above the expected claim, so it loses money in a year when the average claim exceeds 3.6.
 
-Compare two distributions for the claims, both from {doc}`observed_distributions` and both with mean 3:
+Compare two distributions for the claims, both from [](observed_distributions.md) and both with mean 3:
 
 * an exponential distribution, which is light-tailed, and
 * a Pareto distribution with tail index 1.5, which is heavy-tailed.
@@ -1055,7 +1008,7 @@ The top 1% share rises toward 1 as $\alpha$ approaches 1.
 
 The simulated values lie below the formula when $\alpha$ is close to 1.
 
-This is the slow convergence of the law of large numbers that we saw in {doc}`observed_distributions`: most samples miss the rare, enormous draws that make up much of the total.
+This is the slow convergence of the law of large numbers that we saw in [](observed_distributions.md): most samples miss the rare, enormous draws that make up much of the total.
 
 ```{solution-end}
 ```

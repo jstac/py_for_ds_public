@@ -1,3 +1,7 @@
+---
+numbering: false
+---
+
 # Python for Data Science
 
 Lecture notes for Python for Data Science (DSC1030E / DSC6031E) at the National

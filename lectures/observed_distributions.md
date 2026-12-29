@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 6.%s
+exports:
+  - id: observed_distributions-notebook
+    format: ipynb
+    output: exports/observed_distributions.ipynb
+downloads:
+  - id: observed_distributions-notebook
+    title: Notebook (ipynb)
 ---
 
 # Observed Distributions
@@ -16,9 +25,9 @@ kernelspec:
 ```{index} single: Observed Distributions
 ```
 
-In a {doc}`previous lecture <prob_dist>` we introduced a range of well-known probability distributions.
+In a [previous lecture](prob_dist.md) we introduced a range of well-known probability distributions.
 
-In this lecture we turn to observed data --- sets of numbers that we measure or collect.
+In this lecture we turn to observed data — sets of numbers that we measure or collect.
 
 What is the connection between these data and those probability distributions?
 
@@ -67,12 +76,8 @@ houses.head()
 Here is a histogram of the sale prices.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Histogram of house prices
-    name: fig:price-hist
----
+:label: fig:price-hist
+:caption: Histogram of house prices
 fig, ax = plt.subplots()
 ax.hist(price, bins=50, density=True)
 ax.set_xlabel('sale price (US$)')
@@ -83,12 +88,8 @@ plt.show()
 The Seaborn library provides an alternative, which outlines each bar so that the bins are easier to see.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Histogram of house prices using Seaborn
-    name: fig:price-hist-sns
----
+:label: fig:price-hist-sns
+:caption: Histogram of house prices using Seaborn
 fig, ax = plt.subplots()
 sns.histplot(price, bins=50, stat='density', ax=ax)
 ax.set_xlabel('sale price (US$)')
@@ -105,12 +106,8 @@ The data have a long right tail: a small number of houses sell for far more than
 Data like this often look more symmetric after taking logarithms:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Histogram of log house prices
-    name: fig:log-price-hist
----
+:label: fig:log-price-hist
+:caption: Histogram of log house prices
 log_price = np.log(price)
 
 fig, ax = plt.subplots()
@@ -134,12 +131,8 @@ Here are histograms of GDP and of its logarithm, showing the number of countries
 
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: GDP by country, 2025
-    name: fig:gdp-hist
----
+:label: fig:gdp-hist
+:caption: GDP by country, 2025
 log_gdp = np.log(gdp['gdp_usd'])
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -214,7 +207,7 @@ Setting `ddof=0` makes it divide by $n$, as in the formula above.
 The difference is small when $n$ is large.
 ```
 
-Notice that these sample moments have a clear connection to the population moments defined in {doc}`prob_dist`.
+Notice that these sample moments have a clear connection to the population moments defined in [](prob_dist.md).
 
 They are the mean, variance, and standard deviation of a finite probability
 distribution that puts equal probability $1/n$ on each observed outcome $x_i$.
@@ -233,7 +226,7 @@ $$
 \hat K = \frac{1}{n} \sum_{i=1}^n \left( \frac{x_i - \bar x}{s} \right)^4
 $$
 
-Like their population counterparts in {doc}`prob_dist`, they describe the shape of the data.
+Like their population counterparts in [](prob_dist.md), they describe the shape of the data.
 
 The sample skewness measures asymmetry: it is positive when the data have a long right tail, negative when they have a long left tail, and zero when they are symmetric about their mean.
 
@@ -241,7 +234,7 @@ The sample kurtosis measures how much of the data lies far out in the tails: it 
 
 The sample [excess kurtosis](https://en.wikipedia.org/wiki/Kurtosis#Excess_kurtosis) is $\hat K - 3$, which measures the kurtosis relative to that of a normal distribution.
 
-Recall from {doc}`prob_dist` that a normal distribution has skewness zero and excess kurtosis zero.
+Recall from [](prob_dist.md) that a normal distribution has skewness zero and excess kurtosis zero.
 
 This gives us one way to ask whether a data set looks normal.
 
@@ -273,7 +266,7 @@ The skewness is large and positive, which is how it registers the long right tai
 
 The excess kurtosis is also large, telling us that extreme values are much more common than they would be for a normal distribution.
 
-We saw exactly this combination in {doc}`prob_dist` when we looked at the {ref}`lognormal distribution <prob_dist:lognormal>`.
+We saw exactly this combination in [](prob_dist.md) when we looked at the {ref}`lognormal distribution <prob_dist:lognormal>`.
 
 For the log prices, the numbers match the more symmetric histogram.
 
@@ -297,12 +290,8 @@ deaths.tail()
 The data are already counts by age, so a bar chart of the counts plays the role of a histogram for age at death.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Deaths in Japan by age, 2023
-    name: fig:deaths-bar
----
+:label: fig:deaths-bar
+:caption: Deaths in Japan by age, 2023
 fig, ax = plt.subplots()
 ax.bar(deaths['age'], deaths['deaths_total'] / 1000)
 ax.set_xlabel('age at death')
@@ -501,7 +490,7 @@ def plot_ecdf(sample, ax, a, b, **kwargs):
     ax.step(x, y, where='post', **kwargs)
 ```
 
-Unlike a histogram, the ECDF requires no choice of bin width --- it uses the data exactly as they are.
+Unlike a histogram, the ECDF requires no choice of bin width — it uses the data exactly as they are.
 
 This makes it a good tool for comparing a data set with a probability distribution, since we can simply plot the two curves on the same axes.
 
@@ -510,12 +499,8 @@ from {numref}`fig:log-price-hist`
 with the CDF of the normal distribution that has the same mean and standard deviation.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Log prices against a normal CDF
-    name: fig:log-price-ecdf
----
+:label: fig:log-price-ecdf
+:caption: Log prices against a normal CDF
 u = scipy.stats.norm(log_price.mean(), log_price.std())
 x_grid = np.linspace(log_price.min(), log_price.max(), 200)
 
@@ -549,13 +534,9 @@ Here $K$ is the kernel, usually a normal density, and the bandwidth $h$ sets the
 The next figure shows both methods at work on six observations, which are marked along the horizontal axis.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: A histogram and a KDE of the same six observations
-    name: fig:hist-vs-kde
-tags: [hide-input]
----
+:label: fig:hist-vs-kde
+:caption: A histogram and a KDE of the same six observations
+:tags: [hide-input]
 points = np.array([-2.1, -1.3, -0.4, 1.9, 5.1, 6.2])
 h = 1.0
 x_grid = np.linspace(-6, 10, 400)
@@ -586,12 +567,8 @@ The KDE has no bins, but it does have a choice to make: the bandwidth.
 Let's look at the log sale price data at four bandwidths, using the `kdeplot` function from Seaborn, where `bw_adjust` scales its default choice.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: KDE of log prices at four bandwidths
-    name: fig:log-price-kde-bw
----
+:label: fig:log-price-kde-bw
+:caption: KDE of log prices at four bandwidths
 fig, axes = plt.subplots(2, 2, sharex=True, sharey=True, figsize=(10, 6))
 for ax, bw in zip(axes.flat, (0.1, 0.5, 1, 2)):
     sns.kdeplot(log_price, ax=ax, bw_adjust=bw, lw=2)
@@ -627,12 +604,8 @@ Box plots discard a lot of information, which makes them well suited to comparin
 For example, let's compare house prices across houses with different numbers of bedrooms.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House prices by number of bedrooms
-    name: fig:price-box-bedrooms
----
+:label: fig:price-box-bedrooms
+:caption: House prices by number of bedrooms
 bedroom_counts = (1, 2, 3, 4, 5)
 groups = [price[houses['bedrooms'] == b] for b in bedroom_counts]
 
@@ -659,12 +632,8 @@ A [violin plot](https://en.wikipedia.org/wiki/Violin_plot) shows a KDE on each s
 Let's return to the age at death data and separate men from women.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Age at death, male and female
-    name: fig:age-violin
----
+:label: fig:age-violin
+:caption: Age at death, male and female
 male_deaths = np.repeat(deaths['age'], deaths['deaths_male'])
 female_deaths = np.repeat(deaths['age'], deaths['deaths_female'])
 
@@ -728,12 +697,8 @@ Let's check that a larger sample tells us more, using the ECDF, since it estimat
 We draw samples of increasing size from a fixed distribution and compare each ECDF with the CDF that generated it.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: ECDFs converge to the true CDF
-    name: fig:ecdf-convergence
----
+:label: fig:ecdf-convergence
+:caption: ECDFs converge to the true CDF
 u = scipy.stats.lognorm(s=0.5)
 x_grid = np.linspace(0, 5, 200)
 
@@ -805,12 +770,8 @@ Judged one at a time, these are perfectly good observations.
 But they are useless as a sample, as the next figure shows.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Repeated draws of a single value
-    name: fig:ecdf-degenerate
----
+:label: fig:ecdf-degenerate
+:caption: Repeated draws of a single value
 x_single = u.rvs(random_state=1234)         # a single draw
 
 fig, ax = plt.subplots()
@@ -833,7 +794,7 @@ The reason is that the observations after the first one carry no information we 
 ```{note}
 Independence is a clean sufficient condition rather than a necessary one.
 
-The LLN still holds for many dependent samples, as we see in {doc}`markov_chains`.
+The LLN still holds for many dependent samples, as we see in [](markov_chains.md).
 
 What matters is that new observations keep bringing new information.
 
@@ -845,7 +806,7 @@ Dependence usually reduces how much each observation brings, so more data are ne
 
 The second condition for the LLN is a finite mean.
 
-This matters because, as we saw in {doc}`prob_dist`, {ref}`heavy-tailed distributions <prob_dist:tails>` can have infinite moments.
+This matters because, as we saw in [](prob_dist.md), {ref}`heavy-tailed distributions <prob_dist:tails>` can have infinite moments.
 
 Let's run a simulation with three distributions, each sampled independently:
 
@@ -856,12 +817,8 @@ Let's run a simulation with three distributions, each sampled independently:
 For each one, we plot how the sample mean evolves as the sample grows, for five separate runs.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The sample mean as the sample grows
-    name: fig:running-means
----
+:label: fig:running-means
+:caption: The sample mean as the sample grows
 rng = np.random.default_rng(1234)
 n = 100_000
 sample_sizes = np.arange(1, n+1)
@@ -908,7 +865,7 @@ So, with heavy-tailed data, a sample mean can be unreliable even in a large samp
 
 This is one more reason to look at medians and other quantiles for data such as wealth.
 
-We return to this point in {doc}`heavy_tails`.
+We return to this point in [](heavy_tails.md).
 
 ## Fitting a distribution
 
@@ -918,9 +875,9 @@ We now turn to a question that arises constantly in applied work:
 
 The question has two parts.
 
-First, we must choose a [parametric class](https://en.wikipedia.org/wiki/Parametric_family) --- a set of distributions indexed by a small number of parameters.
+First, we must choose a [parametric class](https://en.wikipedia.org/wiki/Parametric_family) — a set of distributions indexed by a small number of parameters.
 
-Here are some examples, all discussed in {doc}`prob_dist`:
+Here are some examples, all discussed in [](prob_dist.md):
 
 * the normal distributions, indexed by the mean $\mu$ and the standard deviation $\sigma$,
 * the lognormal distributions, indexed by $\mu$ and $\sigma$, the mean and standard deviation of $\log X$,
@@ -932,7 +889,7 @@ Second, having chosen a class, we must choose the parameters within it that make
 We are going to start with the second step, supposing that the right parametric
 class is given to us.
 
-Then we'll work backwards to the first step --- choosing the parametric class.
+Then we'll work backwards to the first step — choosing the parametric class.
 
 
 ### The method of moments
@@ -978,7 +935,7 @@ $$
 \hat \sigma = s
 $$
 
-In fact we already used this fit in {doc}`prob_dist`, for the heights of US adults.
+In fact we already used this fit in [](prob_dist.md), for the heights of US adults.
 ```
 
 
@@ -1034,7 +991,7 @@ def fit_gamma(sample):
     return scipy.stats.gamma(a=m**2 / v, scale=v / m)
 ```
 
-Each function returns a distribution object of the kind we worked with in {doc}`prob_dist`.
+Each function returns a distribution object of the kind we worked with in [](prob_dist.md).
 
 Let's apply these fits to the Ames house prices that we met at the start of the lecture, which serve as our running example for the rest of this section.
 
@@ -1073,13 +1030,9 @@ Let's compare the deciles of this sample, which are its {ref}`sample quantiles <
 For example, the 0.8 quantile of the normal distribution is the point below which the area under its density is 0.8.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The 0.8 quantile of the standard normal distribution
-    name: fig:normal-quantile-area
-tags: [hide-input]
----
+:label: fig:normal-quantile-area
+:caption: The 0.8 quantile of the standard normal distribution
+:tags: [hide-input]
 q_80 = u.ppf(0.8)
 z_grid = np.linspace(-3.5, 3.5, 400)
 
@@ -1110,12 +1063,8 @@ The two columns are close but not identical, since a sample of 100 observations 
 Here are the two sets of deciles plotted against $\tau$, together with the whole quantile function of the normal distribution.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Normal and sample deciles
-    name: fig:deciles
----
+:label: fig:deciles
+:caption: Normal and sample deciles
 τ_grid = np.linspace(0.02, 0.98, 200)
 
 fig, ax = plt.subplots()
@@ -1136,12 +1085,8 @@ A Q-Q plot shows the same comparison in a different way.
 It plots each sample decile against the corresponding normal decile, so that each row of the table becomes a single point.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Q-Q plot of the deciles
-    name: fig:qq-deciles
----
+:label: fig:qq-deciles
+:caption: Q-Q plot of the deciles
 lo, hi = deciles['normal quantile'].min(), deciles['normal quantile'].max()
 
 fig, ax = plt.subplots()
@@ -1164,12 +1109,8 @@ With a larger sample, the sampling noise shrinks.
 Here is the same figure with 10,000 observations instead of 100.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Q-Q plot of the deciles, 10,000 observations
-    name: fig:qq-deciles-10000
----
+:label: fig:qq-deciles-10000
+:caption: Q-Q plot of the deciles, 10,000 observations
 draws_large = u.rvs(10_000, random_state=1234)
 
 fig, ax = plt.subplots()
@@ -1225,12 +1166,8 @@ def qq_plot(sample, u, ax, **kwargs):
 Now let's turn to real data, starting with a case where we expect a good fit: the heights of US adult women.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Female heights against a fitted normal
-    name: fig:qq-heights
----
+:label: fig:qq-heights
+:caption: Female heights against a fitted normal
 fig, ax = plt.subplots()
 qq_plot(female, fit_normal(female), ax)
 plt.show()
@@ -1241,12 +1178,8 @@ The points lie almost exactly on the line, apart from mild wandering at the two 
 Now let's try the logarithm of GDP across countries, which looked close to symmetric in {numref}`fig:gdp-hist`.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Log GDP against a fitted normal
-    name: fig:qq-log-gdp
----
+:label: fig:qq-log-gdp
+:caption: Log GDP against a fitted normal
 fig, ax = plt.subplots()
 qq_plot(log_gdp, fit_normal(log_gdp), ax)
 plt.show()
@@ -1271,12 +1204,8 @@ The normal distribution serves as a benchmark.
 Let's start by plotting the three fitted densities together.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Three fitted densities for house prices
-    name: fig:price-densities
----
+:label: fig:price-densities
+:caption: Three fitted densities for house prices
 x_grid = np.linspace(0, price.max(), 400)
 
 fig, ax = plt.subplots()
@@ -1298,12 +1227,8 @@ Q-Q plots give a sharper comparison.
 Here are the Q-Q plots for the gamma and lognormal fits.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: House prices against the fitted gamma and lognormal distributions
-    name: fig:qq-price-classes
----
+:label: fig:qq-price-classes
+:caption: House prices against the fitted gamma and lognormal distributions
 fig, axes = plt.subplots(1, 2, sharey=True, figsize=(10, 4))
 for ax, label in zip(axes, ['gamma', 'lognormal']):
     qq_plot(price, fits[label], ax)
@@ -1330,7 +1255,7 @@ Second, a plot like this can show that one class does better in the tails while 
 
 Third, the winner is only the best of the candidates we happened to try.
 
-Nothing here tells us that the winning class is a good description of the data --- only that it is better than the alternatives.
+Nothing here tells us that the winning class is a good description of the data — only that it is better than the alternatives.
 
 ## Exercises
 
@@ -1458,7 +1383,7 @@ url = base + 'epl_match_goals.csv'
 matches = pd.read_csv(url)
 ```
 
-The [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution) from {doc}`prob_dist` has one parameter $\lambda$, and both its mean and its variance equal $\lambda$.
+The [Poisson distribution](https://en.wikipedia.org/wiki/Poisson_distribution) from [](prob_dist.md) has one parameter $\lambda$, and both its mean and its variance equal $\lambda$.
 
 Compute the total number of goals in each match and check whether its mean and variance are close.
 

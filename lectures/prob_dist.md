@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 5.%s
+exports:
+  - id: prob_dist-notebook
+    format: ipynb
+    output: exports/prob_dist.ipynb
+downloads:
+  - id: prob_dist-notebook
+    title: Notebook (ipynb)
 ---
 
 # Probability Distributions
@@ -22,7 +31,7 @@ This lecture is the first of two.
 
 The current lecture focuses mainly on probability theory.
 
-The second, {doc}`observed_distributions`, focuses more on statistics: observed
+The second, [](observed_distributions.md), focuses more on statistics: observed
 data and its connection to probability distributions.
 
 We begin with some imports.
@@ -43,13 +52,9 @@ The data come from the US [National Health and Nutrition Examination Survey](htt
 The next figure shows histograms of the two datasets, with heights measured in centimeters.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Heights of US adults (NHANES)
-    name: fig:us-heights
-tags: [hide-input]
----
+:label: fig:us-heights
+:caption: Heights of US adults (NHANES)
+:tags: [hide-input]
 base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
 url = base + 'us_adult_heights.csv'
 heights = pd.read_csv(url)
@@ -67,18 +72,14 @@ plt.show()
 
 Each histogram has the familiar "bell" shape.
 
-This suggests that we can approximate the data using a [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) --- a continuous distribution with a bell-shaped density that we study in detail {ref}`below <prob_dist:normal>`.
+This suggests that we can approximate the data using a [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) — a continuous distribution with a bell-shaped density that we study in detail {ref}`below <prob_dist:normal>`.
 
 To do so, we fit a normal distribution to each dataset, choosing its mean and standard deviation to match the sample mean and standard deviation of the heights.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Normal fit to US adult heights
-    name: fig:us-heights-fit
-tags: [hide-input]
----
+:label: fig:us-heights-fit
+:caption: Normal fit to US adult heights
+:tags: [hide-input]
 fig, ax = plt.subplots()
 x_grid = np.linspace(130, 205, 200)
 for sample, color, label in ((male, 'C0', 'male'), (female, 'C1', 'female')):
@@ -93,7 +94,7 @@ plt.show()
 
 The fit is remarkably good.
 
-Notice what this achieves: each dataset of around 5,000 individual measurements is now summarized by a smooth density with just two parameters --- the mean $\mu$, which sets the center, and the standard deviation $\sigma$, which sets the spread.
+Notice what this achieves: each dataset of around 5,000 individual measurements is now summarized by a smooth density with just two parameters — the mean $\mu$, which sets the center, and the standard deviation $\sigma$, which sets the spread.
 
 Such compact summaries are extremely useful.
 
@@ -116,13 +117,9 @@ For example, the next figure shows the fraction of people at each age in Japan i
 The data come from the [Statistics Bureau of Japan](https://www.stat.go.jp/english/data/jinsui/index.html).
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Population share by age, Japan 2024
-    name: fig:japan-age
-tags: [hide-input]
----
+:label: fig:japan-age
+:caption: Population share by age, Japan 2024
+:tags: [hide-input]
 base = 'https://github.com/QuantEcon/data-lectures/raw/main/lectures/'
 url = base + 'japan_population_by_age.csv'
 data = pd.read_csv(url)
@@ -230,7 +227,7 @@ $$
 
 which is zero for the normal distribution.
 
-Positive excess kurtosis means more mass in the tails than the normal distribution --- extreme values are more likely.
+Positive excess kurtosis means more mass in the tails than the normal distribution — extreme values are more likely.
 
 ```{note}
 Take care when reading software documentation, since these two names are not always used correctly.
@@ -240,7 +237,7 @@ For example, `scipy.stats.kurtosis` returns the excess kurtosis by default, rath
 (Set `fisher=False` to obtain the kurtosis.)
 ```
 
-We will use skewness and excess kurtosis in {doc}`observed_distributions` to help judge whether a given data set looks normally distributed.
+We will use skewness and excess kurtosis in [](observed_distributions.md) to help judge whether a given data set looks normally distributed.
 
 The [cumulative distribution function](https://en.wikipedia.org/wiki/Cumulative_distribution_function) (CDF) of $X$ is defined by
 
@@ -287,12 +284,8 @@ u.pmf(2)
 Here's a plot of the probability mass function:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: PMF of the uniform distribution
-    name: fig:uniform-pmf
----
+:label: fig:uniform-pmf
+:caption: PMF of the uniform distribution
 fig, ax = plt.subplots()
 S = np.arange(1, n+1)
 ax.plot(S, u.pmf(S), linestyle='', marker='o', alpha=0.8, ms=4)
@@ -306,12 +299,8 @@ plt.show()
 Here's a plot of the CDF:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDF of the uniform distribution
-    name: fig:uniform-cdf
----
+:label: fig:uniform-cdf
+:caption: CDF of the uniform distribution
 fig, ax = plt.subplots()
 S = np.arange(1, n+1)
 ax.step(S, u.cdf(S))
@@ -433,12 +422,8 @@ u.pmf(1)
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: PMF of the binomial distribution
-    name: fig:binomial-pmf
----
+:label: fig:binomial-pmf
+:caption: PMF of the binomial distribution
 fig, ax = plt.subplots()
 S = np.arange(n+1)
 ax.plot(S, u.pmf(S), linestyle='', marker='o', alpha=0.8, ms=4)
@@ -452,12 +437,8 @@ plt.show()
 Here's the CDF:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDF of the binomial distribution
-    name: fig:binomial-cdf
----
+:label: fig:binomial-cdf
+:caption: CDF of the binomial distribution
 fig, ax = plt.subplots()
 S = np.arange(n+1)
 ax.step(S, u.cdf(S))
@@ -526,12 +507,8 @@ u.mean(), u.var()
 Here's part of the PMF:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: PMF of the geometric distribution
-    name: fig:geometric-pmf
----
+:label: fig:geometric-pmf
+:caption: PMF of the geometric distribution
 fig, ax = plt.subplots()
 n = 20
 S = np.arange(1, n+1)
@@ -570,12 +547,8 @@ u.pmf(1)
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: PMF of the Poisson distribution
-    name: fig:poisson-pmf
----
+:label: fig:poisson-pmf
+:caption: PMF of the Poisson distribution
 fig, ax = plt.subplots()
 S = np.arange(20)
 ax.plot(S, u.pmf(S), linestyle='', marker='o', alpha=0.8, ms=4)
@@ -641,7 +614,7 @@ The 0.25 and 0.75 quantiles are called the first and third [quartiles](https://e
 
 These alternatives are useful because, unlike the mean and the standard deviation, they are barely affected by a small number of extreme values.
 
-(We will see in {doc}`heavy_tails` that this robustness matters a great deal for some data sets.)
+(We will see in [](heavy_tails.md) that this robustness matters a great deal for some data sets.)
 
 
 (prob_dist:normal)=
@@ -687,15 +660,11 @@ u.ppf(0.5), u.ppf(0.25), u.ppf(0.75)
 
 The median equals the mean because the density is symmetric.
 
-Here's a plot of the density --- the famous "bell-shaped curve":
+Here's a plot of the density — the famous "bell-shaped curve":
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of the normal distribution
-    name: fig:normal-pdf
----
+:label: fig:normal-pdf
+:caption: Densities of the normal distribution
 μ_vals = [-1, 0, 1]
 σ_vals = [0.4, 1, 1.6]
 fig, ax = plt.subplots()
@@ -715,12 +684,8 @@ plt.show()
 Here's a plot of the CDF:
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDFs of the normal distribution
-    name: fig:normal-cdf
----
+:label: fig:normal-cdf
+:caption: CDFs of the normal distribution
 fig, ax = plt.subplots()
 for μ, σ in zip(μ_vals, σ_vals):
     u = scipy.stats.norm(μ, σ)
@@ -779,12 +744,8 @@ u.mean(), u.ppf(0.5)
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of the lognormal distribution
-    name: fig:lognormal-pdf
----
+:label: fig:lognormal-pdf
+:caption: Densities of the lognormal distribution
 μ_vals = [-1, 0, 1]
 σ_vals = [0.25, 0.5, 1]
 x_grid = np.linspace(0, 3, 200)
@@ -802,12 +763,8 @@ plt.show()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDFs of the lognormal distribution
-    name: fig:lognormal-cdf
----
+:label: fig:lognormal-cdf
+:caption: CDFs of the lognormal distribution
 fig, ax = plt.subplots()
 for μ, σ in zip(μ_vals, σ_vals):
     u = scipy.stats.lognorm(σ, scale=np.exp(μ))
@@ -848,12 +805,8 @@ u.mean(), u.var()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of the exponential distribution
-    name: fig:exponential-pdf
----
+:label: fig:exponential-pdf
+:caption: Densities of the exponential distribution
 fig, ax = plt.subplots()
 λ_vals = [0.5, 1, 2]
 x_grid = np.linspace(0, 6, 200)
@@ -870,12 +823,8 @@ plt.show()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDFs of the exponential distribution
-    name: fig:exponential-cdf
----
+:label: fig:exponential-cdf
+:caption: CDFs of the exponential distribution
 fig, ax = plt.subplots()
 for λ in λ_vals:
     u = scipy.stats.expon(scale=1/λ)
@@ -920,12 +869,8 @@ u.mean(), u.var()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of the beta distribution
-    name: fig:beta-pdf
----
+:label: fig:beta-pdf
+:caption: Densities of the beta distribution
 α_vals = [0.5, 1, 5, 25, 3]
 β_vals = [3, 1, 10, 20, 0.5]
 x_grid = np.linspace(0, 1, 200)
@@ -943,12 +888,8 @@ plt.show()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDFs of the beta distribution
-    name: fig:beta-cdf
----
+:label: fig:beta-cdf
+:caption: CDFs of the beta distribution
 fig, ax = plt.subplots()
 for α, β in zip(α_vals, β_vals):
     u = scipy.stats.beta(α, β)
@@ -996,12 +937,8 @@ u.mean(), u.var()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of the gamma distribution
-    name: fig:gamma-pdf
----
+:label: fig:gamma-pdf
+:caption: Densities of the gamma distribution
 α_vals = [1, 3, 5, 10]
 β_vals = [3, 5, 3, 3]
 x_grid = np.linspace(0, 7, 200)
@@ -1019,12 +956,8 @@ plt.show()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDFs of the gamma distribution
-    name: fig:gamma-cdf
----
+:label: fig:gamma-cdf
+:caption: CDFs of the gamma distribution
 fig, ax = plt.subplots()
 for α, β in zip(α_vals, β_vals):
     u = scipy.stats.gamma(α, scale=1/β)
@@ -1058,7 +991,7 @@ $$
 
 The Pareto distribution is closely related to the exponential distribution: if $Y$ is exponential with rate $\alpha$, then $\bar x \exp(Y)$ is Pareto with minimum $\bar x$ and tail index $\alpha$.
 
-Pareto distributions are widely used to describe the upper end of the income and wealth distributions, and we use one in {doc}`wealth_tax`.
+Pareto distributions are widely used to describe the upper end of the income and wealth distributions, and we use one in [](wealth_tax.md).
 
 We can obtain the moments, PDF, and CDF of the Pareto density as follows:
 
@@ -1083,12 +1016,8 @@ u.mean(), u.var()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Densities of the Pareto distribution
-    name: fig:pareto-pdf
----
+:label: fig:pareto-pdf
+:caption: Densities of the Pareto distribution
 α_vals = [1, 2, 3]
 x_grid = np.linspace(1, 6, 200)
 
@@ -1105,12 +1034,8 @@ plt.show()
 ```
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: CDFs of the Pareto distribution
-    name: fig:pareto-cdf
----
+:label: fig:pareto-cdf
+:caption: CDFs of the Pareto distribution
 fig, ax = plt.subplots()
 for α in α_vals:
     u = scipy.stats.pareto(α, scale=x_bar)
@@ -1147,12 +1072,8 @@ This Pareto distribution is the one from above with infinite variance.
 Here are 500 draws from each distribution.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Draws from light- and heavy-tailed distributions
-    name: fig:light-heavy-draws
----
+:label: fig:light-heavy-draws
+:caption: Draws from light- and heavy-tailed distributions
 rng = np.random.default_rng(1234)
 n = 500
 
@@ -1178,12 +1099,8 @@ for x in (10, 100, 1000):
 The next figure plots these probabilities on logarithmic scales, where the Pareto tail is a straight line and the exponential tail plunges toward zero.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: Probability of exceeding x
-    name: fig:light-heavy-tails
----
+:label: fig:light-heavy-tails
+:caption: Probability of exceeding x
 x_grid = np.logspace(0, 2, 200)
 
 fig, ax = plt.subplots()
@@ -1198,4 +1115,4 @@ plt.show()
 
 This difference matters in practice, since a few extreme observations can dominate a heavy-tailed sample.
 
-We return to this in {doc}`observed_distributions` and {doc}`heavy_tails`.
+We return to this in [](observed_distributions.md) and [](heavy_tails.md).

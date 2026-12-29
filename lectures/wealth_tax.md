@@ -9,6 +9,15 @@ kernelspec:
   display_name: Python 3 (ipykernel)
   language: python
   name: python3
+numbering:
+  enumerator: 15.%s
+exports:
+  - id: wealth_tax-notebook
+    format: ipynb
+    output: exports/wealth_tax.ipynb
+downloads:
+  - id: wealth_tax-notebook
+    title: Notebook (ipynb)
 ---
 
 # Application: A Wealth Tax
@@ -18,7 +27,7 @@ kernelspec:
 
 One key part of economic policy is taxation.
 
-A recurring topic in this area is [wealth taxes](https://en.wikipedia.org/wiki/Wealth_tax) -- are they
+A recurring topic in this area is [wealth taxes](https://en.wikipedia.org/wiki/Wealth_tax) – are they
 beneficial and how much money can they raise?
 
 Here we try to address the second question, with a focus on the data for Italy.
@@ -35,10 +44,10 @@ One issue with these taxes is a [high degree of uncertainty](https://osservatori
 Revenue is uncertain for two main reasons.
 
 One is that most countries do not have data on how much wealth each individual
-in their country holds -- and Italy is one such country.
+in their country holds – and Italy is one such country.
 
 The other is that people may modify their behavior after such a tax is imposed
---- for example, by reallocating wealth or relocating overseas.
+— for example, by reallocating wealth or relocating overseas.
 
 Here we focus only on the first question, trying to determine the amount of revenue
 that would be raised if people do not change their behavior.
@@ -49,7 +58,7 @@ In doing so, we will piece together information on wealth from two incomplete so
 2. a list of billionaires, which covers only the very top.
 
 To stitch this partial information together, we will use an assumption, based on
-{doc}`heavy_tails`, about the part of the distribution that neither source
+[](heavy_tails.md), about the part of the distribution that neither source
 covers.
 
 As we will see, this last part turns out to be where most of the revenue comes from.
@@ -95,13 +104,9 @@ def h(w):
 {numref}`fig:wt-schedule` shows the schedule.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The CGIL tax schedule
-    name: fig:wt-schedule
-tags: [hide-input]
----
+:label: fig:wt-schedule
+:caption: The CGIL tax schedule
+:tags: [hide-input]
 x = np.linspace(0, 15_000_000, 1000)
 
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
@@ -154,7 +159,7 @@ shiw.head()
 
 Each row is a household, with its net wealth in euros and its number of adults.
 
-As in the {ref}`household wealth example <observed_distributions:weighted>` of {doc}`observed_distributions`, each row also has a weight, which is the number of Italian households that the row represents.
+As in the {ref}`household wealth example <observed_distributions:weighted>` of [](observed_distributions.md), each row also has a weight, which is the number of Italian households that the row represents.
 
 ```{code-cell} ipython3
 shiw['weight'].sum() / 1e6     # Italian households, in millions
@@ -319,12 +324,8 @@ The grid stops just below this value, since above it the CCDF is zero and its lo
 For comparison, we add a reference line with slope $-1.5$, starting from the survey's CCDF at 1 million euros.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The CCDF of wealth in the survey
-    name: fig:wt-survey-ccdf
----
+:label: fig:wt-survey-ccdf
+:caption: The CCDF of wealth in the survey
 x_grid = np.geomspace(100_000, w.max(), 300, endpoint=False)
 log_x = np.log(x_grid)
 log_ccdf = np.log(weighted_ccdf(x_grid, w, λ))
@@ -356,7 +357,7 @@ It is instead a sign that the population described by the survey has far too few
 One way to add the missing rich is to use a list of them.
 
 The best known is the [Forbes billionaires
-list](https://en.wikipedia.org/wiki/The_World%27s_Billionaires), which we used in {doc}`heavy_tails`.
+list](https://en.wikipedia.org/wiki/The_World%27s_Billionaires), which we used in [](heavy_tails.md).
 
 We use the list from April 2023.
 
@@ -459,20 +460,20 @@ $$
 \qquad (x \geq u)
 $$ (eq:wt_tail)
 
-This is the CCDF of the Pareto distribution with tail index $\alpha$ and minimum value $u$ from {doc}`prob_dist`.
+This is the CCDF of the Pareto distribution with tail index $\alpha$ and minimum value $u$ from [](prob_dist.md).
 
 So, among people with wealth above $u$, wealth has a Pareto distribution, which is what lets us estimate $\alpha$ by maximum likelihood and simulate the tail below.
 
 (wealth_tax:tail_index)=
 ### Estimating the tail index
 
-We estimate $\alpha$ from the survey by {doc}`maximum likelihood <mle_intro>`, using the observations above $u = 2$ million euros, the threshold of the tax.
+We estimate $\alpha$ from the survey by [maximum likelihood](mle_intro.md), using the observations above $u = 2$ million euros, the threshold of the tax.
 
-In {doc}`mle_intro`, when {ref}`comparing maximum likelihood with the method of moments <mle_vs_mom>`, we found that, for observations $x_1, \ldots, x_n$ from a Pareto distribution with minimum value one, the maximum likelihood estimate is $n / \sum_i \ln x_i$.
+In [](mle_intro.md), when {ref}`comparing maximum likelihood with the method of moments <mle_vs_mom>`, we found that, for observations $x_1, \ldots, x_n$ from a Pareto distribution with minimum value one, the maximum likelihood estimate is $n / \sum_i \ln x_i$.
 
 With minimum value $u$, each $x_i$ is replaced by $x_i / u$, since $x_i / u$ has a Pareto distribution with the same tail index and minimum value one.
 
-With weights, row $i$ counts as $\lambda_i$ observations, just as in the weighted mean of {doc}`observed_distributions`, so
+With weights, row $i$ counts as $\lambda_i$ observations, just as in the weighted mean of [](observed_distributions.md), so
 
 $$
 \hat \alpha = \frac{\sum_{i: w_i > u} \lambda_i}
@@ -521,12 +522,8 @@ This is a demanding test, since almost all of the people used to fit the model a
 In the figure, the Forbes billionaires are plotted as points: the fraction of Italian adults with wealth at or above that of the $k$-th richest billionaire is $k$ divided by the number of adults in Italy.
 
 ```{code-cell} ipython3
----
-mystnb:
-  figure:
-    caption: The fitted Pareto tail
-    name: fig:wt-fit
----
+:label: fig:wt-fit
+:caption: The fitted Pareto tail
 forbes_sorted = np.sort(forbes)[::-1]
 forbes_ccdf = np.arange(1, len(forbes) + 1) / N_adults
 x_fit = np.geomspace(u, 40_000_000_000, 100)
@@ -586,7 +583,7 @@ Among these people, wealth has a Pareto distribution with tail index $\hat \alph
 
 So we draw that many values (rounded to a whole number) from this distribution, discard those above the poorest Forbes billionaire (since the Forbes list already covers them), and add up their tax.
 
-As in {doc}`prob_dist`, SciPy's `pareto` sets the minimum value with the argument `scale`.
+As in [](prob_dist.md), SciPy's `pareto` sets the minimum value with the argument `scale`.
 
 ```{code-cell} ipython3
 def revenue(α, c, tax=h, seed=1234):
